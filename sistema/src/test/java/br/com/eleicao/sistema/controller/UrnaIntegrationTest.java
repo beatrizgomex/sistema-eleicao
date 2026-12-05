@@ -237,4 +237,23 @@ class UrnaIntegrationTest {
                 [{"cargo":"GOVERNADOR","tipo":"CANDIDATO","numero":99},{"cargo":"PRESIDENTE","tipo":"BRANCO"}]""")
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    @DisplayName("prévia confere a cédula, devolve os candidatos e não grava voto")
+    void previa_naoGrava() throws Exception {
+        mockMvc.perform(post("/urna/previa")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"eleicaoId":%d,"votos":%s}
+                                """.formatted(eleicao.getId(), CEDULA_VALIDA))
+                        .header("Authorization", "Bearer " + servicoJwt.gerarToken(eleitorLogado)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].candidato").value("Candidato 10"))
+                .andExpect(jsonPath("$[0].partido").value("PUR"))
+                .andExpect(jsonPath("$[1].tipo").value("BRANCO"));
+
+        assertEquals(0, votoRepository.count());
+        votarComoEleitor(CEDULA_VALIDA).andExpect(status().isCreated());
+    }
 }

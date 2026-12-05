@@ -3,6 +3,7 @@ package br.com.eleicao.sistema.service;
 import br.com.eleicao.sistema.auth.model.Usuario;
 import br.com.eleicao.sistema.auth.service.UsuarioLogado;
 import br.com.eleicao.sistema.candidato.model.Candidato;
+import br.com.eleicao.sistema.candidato.model.Partido;
 import br.com.eleicao.sistema.candidato.repository.CandidatoRepository;
 import br.com.eleicao.sistema.candidato.service.CandidatoService;
 import br.com.eleicao.sistema.eleicao.model.Eleicao;
@@ -15,6 +16,7 @@ import br.com.eleicao.sistema.shared.enums.SituacaoEleicao;
 import br.com.eleicao.sistema.shared.enums.TipoVoto;
 import br.com.eleicao.sistema.votacao.dto.CedulaRequest;
 import br.com.eleicao.sistema.votacao.dto.ComprovanteResponse;
+import br.com.eleicao.sistema.votacao.dto.EscolhaResponse;
 import br.com.eleicao.sistema.votacao.dto.VotoRequest;
 import br.com.eleicao.sistema.votacao.model.ComprovanteVotacao;
 import br.com.eleicao.sistema.votacao.model.Voto;
@@ -314,5 +316,58 @@ class UrnaServiceTest {
         verify(comprovanteRepository).saveAndFlush(comprovanteGravado.capture());
         assertEquals(usuarioCandidato, comprovanteGravado.getValue().getUsuario());
         assertEquals(comprovanteGravado.getValue().getCodigo(), resposta.codigo());
+    }
+
+    private void eleicaoSemTrava(SituacaoEleicao situacao) {
+        Eleicao eleicao = new Eleicao();
+        eleicao.setId(1L);
+        eleicao.setSituacao(situacao);
+        when(entityManager.find(Eleicao.class, 1L)).thenReturn(eleicao);
+    }
+
+    @Test
+    @DisplayName("prévia devolve cada escolha com o candidato e não grava nada")
+    void previa_cedulaValida() {
+        logarEleitor();
+        eleicaoSemTrava(SituacaoEleicao.ABERTA);
+        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(false);
+        when(candidatoRepository.findCargosEmDisputa(1L)).thenReturn(List.of(GOVERNADOR, PRESIDENTE));
+        Partido partido = new Partido();
+        partido.setSigla("PAZ");
+        Candidato candidato = candidato(GOVERNADOR, 10);
+        candidato.setNome("Ana Lima");
+        candidato.setPartido(partido);
+
+        List<EscolhaResponse> escolhas = urnaService.previa(cedula(
+                new VotoRequest(GOVERNADOR, CANDIDATO, 10),
+                new VotoRequest(PRESIDENTE, BRANCO, null)));
+
+        assertEquals(2, escolhas.size());
+        assertEquals("Ana Lima", escolhas.get(0).candidato());
+        assertEquals("PAZ", escolhas.get(0).partido());
+        assertEquals(10, escolhas.get(0).numero());
+        assertEquals(BRANCO, escolhas.get(1).tipo());
+        assertNull(escolhas.get(1).candidato());
+        verifyNoInteractions(votoRepository);
+        verify(comprovanteRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("prévia rejeita com 409 quando a eleição não está aberta")
+    void previa_eleicaoEncerrada() {
+        logarEleitor();
+        eleicaoSemTrava(SituacaoEleicao.ENCERRADA);
+
+        assertStatus(HttpStatus.CONFLICT, () -> urnaService.previa(cedula(new VotoRequest(GOVERNADOR, BRANCO, null))));
+    }
+
+    @Test
+    @DisplayName("prévia rejeita com 409 quem já votou")
+    void previa_jaVotou() {
+        logarEleitor();
+        eleicaoSemTrava(SituacaoEleicao.ABERTA);
+        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(true);
+
+        assertStatus(HttpStatus.CONFLICT, () -> urnaService.previa(cedula(new VotoRequest(GOVERNADOR, BRANCO, null))));
     }
 }
