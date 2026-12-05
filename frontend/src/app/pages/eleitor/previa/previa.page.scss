@@ -1,0 +1,22 @@
+.centro {
+  display: flex;
+  justify-content: center;
+  padding-top: 48px;
+}
+
+.instrucao,
+.aviso {
+  color: var(--ion-color-medium);
+}
+
+.erro {
+  color: var(--ion-color-danger);
+  text-align: center;
+}
+
+.acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 8px;
+}

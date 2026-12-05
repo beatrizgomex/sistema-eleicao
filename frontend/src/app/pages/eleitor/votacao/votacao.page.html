@@ -1,13 +1,42 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>votacao</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/eleitor/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Votação</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">votacao</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  @if (carregando()) {
+  <div class="centro"><ion-spinner></ion-spinner></div>
+  } @else if (erro()) {
+  <p class="aviso">{{ erro() }}</p>
+  <ion-button expand="block" (click)="carregar()">Tentar de novo</ion-button>
+  } @else {
+  <p class="instrucao">Escolha um voto para cada cargo. Você pode votar em um candidato, em branco ou nulo.</p>
+  <ion-accordion-group [value]="aberto()" (ionChange)="abrir($any($event).detail.value)">
+    @for (cargo of cargos(); track cargo.cargo) {
+    <ion-accordion [value]="cargo.cargo">
+      <ion-item slot="header">
+        <ion-label>{{ cargo.descricao }}</ion-label>
+        <ion-note slot="end" [color]="escolha(cargo.cargo) ? 'success' : 'medium'">{{ resumo(cargo) }}</ion-note>
+      </ion-item>
+      <div class="ion-padding" slot="content">
+        <app-seletor-voto [cargo]="cargo" [escolhido]="escolha(cargo.cargo)" (escolheu)="escolher($event)" />
+      </div>
+    </ion-accordion>
+    }
+  </ion-accordion-group>
+  }
 </ion-content>
+
+@if (!carregando() && !erro()) {
+<ion-footer>
+  <ion-toolbar>
+    <ion-button expand="block" class="ion-margin-horizontal" [disabled]="!completo()" (click)="revisar()">
+      Revisar voto
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>
+}

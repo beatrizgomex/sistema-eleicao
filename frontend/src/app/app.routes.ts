@@ -35,19 +35,19 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/chefe/partidos/partidos.page').then((m) => m.PartidosPage),
   },
   {
-    path: 'home',
+    path: 'eleitor/home',
     loadComponent: () => import('./pages/eleitor/home/home.page').then((m) => m.HomePage),
   },
   {
-    path: 'votacao',
+    path: 'eleitor/votacao',
     loadComponent: () => import('./pages/eleitor/votacao/votacao.page').then((m) => m.VotacaoPage),
   },
   {
-    path: 'previa',
+    path: 'eleitor/previa',
     loadComponent: () => import('./pages/eleitor/previa/previa.page').then((m) => m.PreviaPage),
   },
   {
-    path: 'comprovante',
+    path: 'eleitor/comprovante',
     loadComponent: () => import('./pages/eleitor/comprovante/comprovante.page').then((m) => m.ComprovantePage),
   },
   {

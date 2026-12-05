@@ -1,13 +1,41 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>home</ion-title>
+    <ion-title>Eleição</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">home</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  @if (carregando()) {
+  <div class="centro"><ion-spinner></ion-spinner></div>
+  } @else if (erro()) {
+  <ion-card>
+    <ion-card-content>
+      <p>{{ erro() }}</p>
+      <ion-button expand="block" (click)="carregar()">Tentar de novo</ion-button>
+    </ion-card-content>
+  </ion-card>
+  } @else if (eleicao(); as eleicao) {
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>{{ turno(eleicao.turno) }}</ion-card-subtitle>
+      <ion-card-title>Eleição de {{ eleicao.data | date: 'dd/MM/yyyy' }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>Votação das {{ eleicao.horaAbertura | slice: 0 : 5 }} às {{ eleicao.horaEncerramento | slice: 0 : 5 }}</p>
+      <ion-badge [color]="corDaSituacao(eleicao.situacao)">{{ eleicao.situacao }}</ion-badge>
+    </ion-card-content>
+  </ion-card>
+
+  @if (eleicao.situacao === SituacaoEleicao.AGENDADA) {
+  <p class="aviso">A votação ainda não começou. Volte no horário de abertura.</p>
+  } @else if (eleicao.situacao === SituacaoEleicao.ENCERRADA) {
+  <p class="aviso">A votação desta eleição já foi encerrada.</p>
+  } @else if (comprovante()) {
+  <p class="aviso">Você já votou nesta eleição.</p>
+  <ion-button expand="block" fill="outline" (click)="verComprovante()">Ver comprovante</ion-button>
+  } @else {
+  <ion-button expand="block" size="large" (click)="votar()">Votar</ion-button>
+  } } @else {
+  <p class="aviso">Nenhuma eleição cadastrada no momento.</p>
+  }
 </ion-content>
