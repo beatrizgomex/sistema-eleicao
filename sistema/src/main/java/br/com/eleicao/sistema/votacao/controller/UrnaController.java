@@ -3,6 +3,7 @@ package br.com.eleicao.sistema.votacao.controller;
 import br.com.eleicao.sistema.votacao.dto.CargoNaCedulaResponse;
 import br.com.eleicao.sistema.votacao.dto.CedulaRequest;
 import br.com.eleicao.sistema.votacao.dto.ComprovanteResponse;
+import br.com.eleicao.sistema.votacao.dto.EscolhaResponse;
 import br.com.eleicao.sistema.votacao.service.UrnaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -34,6 +35,22 @@ public class UrnaController {
     })
     public List<CargoNaCedulaResponse> cedula(@RequestParam Long eleicaoId) {
         return urnaService.montarCedula(eleicaoId);
+    }
+
+    @PostMapping("/previa")
+    @Operation(summary = "Prévia do voto",
+            description = "Confere a cédula do votante logado sem gravar nada e devolve cada escolha com o número, "
+                    + "o nome e o partido do candidato. Usada pelo app antes do botão Confirmar.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Cédula válida"),
+            @ApiResponse(responseCode = "400", description = "Cédula incompleta, cargo repetido ou número indevido"),
+            @ApiResponse(responseCode = "401", description = "Não autenticado"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para votar"),
+            @ApiResponse(responseCode = "404", description = "Eleição, votante ou candidato não encontrado"),
+            @ApiResponse(responseCode = "409", description = "Eleição não está aberta ou o votante já votou")
+    })
+    public List<EscolhaResponse> previa(@Valid @RequestBody CedulaRequest cedula) {
+        return urnaService.previa(cedula);
     }
 
     @PostMapping("/votos")
