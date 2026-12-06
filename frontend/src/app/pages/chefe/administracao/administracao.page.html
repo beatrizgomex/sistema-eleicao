@@ -1,0 +1,24 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/chefe/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Administração</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <h1>O que você quer fazer?</h1>
+  <p class="instrucao">Escolha uma opção para continuar.</p>
+
+  <app-menu-botao
+    titulo="Cadastrar"
+    descricao="Adicionar um eleitor, candidato ou partido novo."
+    (click)="ir('/chefe/administracao/cadastrar')"
+  />
+  <app-menu-botao
+    titulo="Alterar"
+    descricao="Editar ou excluir um cadastro que já existe."
+    (click)="ir('/chefe/administracao/alterar')"
+  />
+</ion-content>

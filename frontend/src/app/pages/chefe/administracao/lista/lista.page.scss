@@ -1,0 +1,15 @@
+.centro {
+  display: flex;
+  justify-content: center;
+  padding-top: 48px;
+}
+
+.instrucao,
+.aviso {
+  color: var(--ion-color-medium);
+}
+
+.contagem {
+  margin: 4px 4px 0;
+  font-size: 14px;
+}
