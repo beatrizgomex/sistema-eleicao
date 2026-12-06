@@ -1,0 +1,30 @@
+@for (candidato of cargo().candidatos; track candidato.id) {
+  <app-candidato-card
+    [numero]="candidato.numero"
+    [nome]="candidato.nome"
+    [partido]="candidato.partidoSigla"
+    [selecionado]="marcado(TipoVoto.CANDIDATO, candidato.numero)"
+    (escolher)="votarEmCandidato(candidato.numero)"
+  />
+} @empty {
+  <p class="vazio">Nenhum candidato neste cargo.</p>
+}
+
+<div class="sem-candidato">
+  <ion-button
+    expand="block"
+    color="medium"
+    [fill]="marcado(TipoVoto.BRANCO) ? 'solid' : 'outline'"
+    (click)="votarSemCandidato(TipoVoto.BRANCO)"
+  >
+    Branco
+  </ion-button>
+  <ion-button
+    expand="block"
+    color="medium"
+    [fill]="marcado(TipoVoto.NULO) ? 'solid' : 'outline'"
+    (click)="votarSemCandidato(TipoVoto.NULO)"
+  >
+    Nulo
+  </ion-button>
+</div>

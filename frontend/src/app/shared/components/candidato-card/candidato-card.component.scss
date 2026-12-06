@@ -1,0 +1,32 @@
+ion-card {
+  margin: 8px 0;
+  border: 2px solid transparent;
+}
+
+ion-card.selecionado {
+  border-color: var(--ion-color-primary);
+}
+
+ion-card-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.numero {
+  min-width: 56px;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ion-color-primary);
+}
+
+.nome {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+.partido {
+  color: var(--ion-color-medium);
+}

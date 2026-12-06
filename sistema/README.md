@@ -173,8 +173,9 @@ Em bancos MySQL que já possuem a tabela `comprovante_votacao` com a coluna `ele
 | Método | Rota | Função |
 | --- | --- | --- |
 | GET | `/urna/cedula?eleicaoId=` | Lista os cargos em disputa e os candidatos de cada um |
-| POST | `/urna/votos` | Registra a cédula do eleitor logado e devolve o comprovante |
-| GET | `/urna/comprovante?eleicaoId=` | Devolve o comprovante do eleitor logado |
+| POST | `/urna/previa` | Confere a cédula sem gravar e devolve cada escolha com número, nome e partido |
+| POST | `/urna/votos` | Registra a cédula do votante logado e devolve o comprovante |
+| GET | `/urna/comprovante?eleicaoId=` | Devolve o comprovante do votante logado |
 
 Exemplo de cédula, com um voto por cargo em disputa:
 

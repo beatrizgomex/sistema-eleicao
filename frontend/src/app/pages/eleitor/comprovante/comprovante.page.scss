@@ -1,0 +1,36 @@
+.centro {
+  display: flex;
+  justify-content: center;
+  padding-top: 48px;
+}
+
+.topo {
+  text-align: center;
+  margin: 24px 0 8px;
+}
+
+.topo ion-icon {
+  font-size: 72px;
+}
+
+.topo h1 {
+  margin: 8px 0 4px;
+}
+
+.rotulo {
+  font-size: 13px;
+  color: var(--ion-color-medium);
+}
+
+.codigo {
+  font-family: monospace;
+  font-size: 22px;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  color: var(--ion-text-color);
+}
+
+.aviso {
+  color: var(--ion-color-medium);
+  text-align: center;
+}
