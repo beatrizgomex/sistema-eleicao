@@ -1,13 +1,31 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>comprovante</ion-title>
+    <ion-title>Comprovante</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">comprovante</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  @if (carregando()) {
+  <div class="centro"><ion-spinner></ion-spinner></div>
+  } @else if (erro()) {
+  <p class="aviso">{{ erro() }}</p>
+  } @else if (comprovante(); as comprovante) {
+  <div class="topo">
+    <ion-icon name="checkmark-circle" color="success"></ion-icon>
+    <h1>Voto registrado</h1>
+    @if (cargos().length) {
+    <p>{{ cargos().join(', ') }}</p>
+    }
+  </div>
+  <ion-card>
+    <ion-card-content>
+      <p class="rotulo">Código de autenticação</p>
+      <p class="codigo">{{ comprovante.codigo }}</p>
+      <p class="rotulo">Emitido em</p>
+      <p>{{ comprovante.emitidoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+    </ion-card-content>
+  </ion-card>
+  <p class="aviso">O comprovante mostra que você votou, mas não em quem. O voto é secreto.</p>
+  }
+  <ion-button expand="block" (click)="voltarAoInicio()">Voltar ao início</ion-button>
 </ion-content>
