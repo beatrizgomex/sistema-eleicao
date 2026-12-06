@@ -1,0 +1,17 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/chefe/administracao"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ titulo() }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <h1>{{ pergunta() }}</h1>
+  <p class="instrucao">Toque em uma opção.</p>
+
+  @for (tipo of tipos; track tipo) {
+    <app-menu-botao [titulo]="info[tipo].singular" [descricao]="descricao(tipo)" (click)="abrir(tipo)" />
+  }
+</ion-content>
