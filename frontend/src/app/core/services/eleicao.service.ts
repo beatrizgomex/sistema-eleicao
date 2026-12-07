@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 import { ApiService } from './api.service';
 import { Eleicao } from '../models/models';
-import { Turno } from '../enums';
+import { Turno, SituacaoEleicao } from '../enums';
 
 export interface EleicaoRequest {
   data: string;
@@ -36,5 +37,17 @@ export class EleicaoService {
 
   encerrar(id: number) {
     return this.api.patch<Eleicao>(`/eleicoes/${id}/encerrar`);
+  }
+
+  eleicaoAtual(): Observable<Eleicao | null> {
+    return this.listar().pipe(
+      map(
+        (eleicoes) =>
+          eleicoes.find(
+            (eleicao) =>
+              eleicao.situacao === SituacaoEleicao.ABERTA
+          ) ?? null
+      )
+    );
   }
 }
