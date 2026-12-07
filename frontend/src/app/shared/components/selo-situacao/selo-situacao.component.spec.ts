@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { SeloSituacaoComponent } from './selo-situacao.component';
 import { SituacaoEleicao } from '../../../core/enums';
+
+import { SeloSituacaoComponent } from './selo-situacao.component';
 
 describe('SeloSituacaoComponent', () => {
   let component: SeloSituacaoComponent;
@@ -17,10 +18,7 @@ describe('SeloSituacaoComponent', () => {
     fixture = TestBed.createComponent(SeloSituacaoComponent);
     component = fixture.componentInstance;
 
-    fixture.componentRef.setInput(
-      'situacao',
-      SituacaoEleicao.AGENDADA,
-    );
+    fixture.componentRef.setInput('situacao', SituacaoEleicao.AGENDADA);
 
     fixture.detectChanges();
   });
@@ -30,10 +28,7 @@ describe('SeloSituacaoComponent', () => {
   });
 
   it('deve utilizar a cor warning para eleicao agendada', () => {
-    fixture.componentRef.setInput(
-      'situacao',
-      SituacaoEleicao.AGENDADA,
-    );
+    fixture.componentRef.setInput('situacao', SituacaoEleicao.AGENDADA);
 
     fixture.detectChanges();
 
@@ -41,10 +36,7 @@ describe('SeloSituacaoComponent', () => {
   });
 
   it('deve utilizar a cor success para eleicao aberta', () => {
-    fixture.componentRef.setInput(
-      'situacao',
-      SituacaoEleicao.ABERTA,
-    );
+    fixture.componentRef.setInput('situacao', SituacaoEleicao.ABERTA);
 
     fixture.detectChanges();
 
@@ -52,10 +44,7 @@ describe('SeloSituacaoComponent', () => {
   });
 
   it('deve utilizar a cor medium para eleicao encerrada', () => {
-    fixture.componentRef.setInput(
-      'situacao',
-      SituacaoEleicao.ENCERRADA,
-    );
+    fixture.componentRef.setInput('situacao', SituacaoEleicao.ENCERRADA);
 
     fixture.detectChanges();
 
@@ -63,10 +52,7 @@ describe('SeloSituacaoComponent', () => {
   });
 
   it('deve exibir o texto da situacao no selo', () => {
-    fixture.componentRef.setInput(
-      'situacao',
-      SituacaoEleicao.ABERTA,
-    );
+    fixture.componentRef.setInput('situacao', SituacaoEleicao.ABERTA);
 
     fixture.detectChanges();
 
@@ -79,19 +65,13 @@ describe('SeloSituacaoComponent', () => {
   it('deve atualizar a cor e o texto quando a situacao mudar', () => {
     expect(component.cor()).toBe('warning');
 
-    fixture.componentRef.setInput(
-      'situacao',
-      SituacaoEleicao.ABERTA,
-    );
+    fixture.componentRef.setInput('situacao', SituacaoEleicao.ABERTA);
 
     fixture.detectChanges();
 
     expect(component.cor()).toBe('success');
 
-    fixture.componentRef.setInput(
-      'situacao',
-      SituacaoEleicao.ENCERRADA,
-    );
+    fixture.componentRef.setInput('situacao', SituacaoEleicao.ENCERRADA);
 
     fixture.detectChanges();
 

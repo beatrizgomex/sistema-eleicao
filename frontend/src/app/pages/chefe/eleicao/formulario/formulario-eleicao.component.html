@@ -39,13 +39,9 @@
         [disabled]="salvando()"
         required
       >
-        <ion-select-option [value]="Turno.PRIMEIRO">
-          1º turno
-        </ion-select-option>
+        <ion-select-option [value]="Turno.PRIMEIRO"> 1º turno </ion-select-option>
 
-        <ion-select-option [value]="Turno.SEGUNDO">
-          2º turno
-        </ion-select-option>
+        <ion-select-option [value]="Turno.SEGUNDO"> 2º turno </ion-select-option>
       </ion-select>
 
       <ion-input
@@ -74,11 +70,7 @@
         <p class="erro">{{ erro() }}</p>
       }
 
-      <ion-button
-        expand="block"
-        type="submit"
-        [disabled]="salvando()"
-      >
+      <ion-button expand="block" type="submit" [disabled]="salvando()">
         @if (salvando()) {
           <ion-spinner name="crescent"></ion-spinner>
         } @else if (eleicao()) {
@@ -88,13 +80,7 @@
         }
       </ion-button>
 
-      <ion-button
-        expand="block"
-        fill="outline"
-        type="button"
-        [disabled]="salvando()"
-        (click)="cancelar()"
-      >
+      <ion-button expand="block" fill="outline" type="button" [disabled]="salvando()" (click)="cancelar()">
         Cancelar
       </ion-button>
     </form>

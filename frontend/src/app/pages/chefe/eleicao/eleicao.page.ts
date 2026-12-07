@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import {
   IonContent,
   IonHeader,
@@ -16,10 +16,11 @@ import {
   AlertController,
 } from '@ionic/angular';
 
-import { EleicaoService } from '../../../core/services/eleicao.service';
-import { Eleicao, ErroApi } from '../../../core/models/models';
 import { SituacaoEleicao } from '../../../core/enums';
+import type { Eleicao, ErroApi } from '../../../core/models/models';
+import { EleicaoService } from '../../../core/services/eleicao.service';
 import { SeloSituacaoComponent } from '../../../shared/components/selo-situacao/selo-situacao.component';
+
 import { FormularioEleicaoComponent } from './formulario/formulario-eleicao.component';
 
 @Component({
@@ -96,9 +97,7 @@ export class EleicaoPage {
         this.carregando.set(false);
       },
       error: (erro: ErroApi) => {
-        this.erro.set(
-          erro.mensagem || 'Não foi possível carregar as eleições.'
-        );
+        this.erro.set(erro.mensagem || 'Não foi possível carregar as eleições.');
         this.carregando.set(false);
       },
     });
@@ -112,20 +111,10 @@ export class EleicaoPage {
     await this.confirmarOperacao(eleicao, 'encerrar');
   }
 
-  private async confirmarOperacao(
-    eleicao: Eleicao,
-    acao: 'abrir' | 'encerrar'
-  ) {
-    const situacaoEsperada =
-      acao === 'abrir'
-        ? SituacaoEleicao.AGENDADA
-        : SituacaoEleicao.ABERTA;
+  private async confirmarOperacao(eleicao: Eleicao, acao: 'abrir' | 'encerrar') {
+    const situacaoEsperada = acao === 'abrir' ? SituacaoEleicao.AGENDADA : SituacaoEleicao.ABERTA;
 
-    if (
-      eleicao.situacao !== situacaoEsperada ||
-      this.processando() !== null ||
-      this.carregando()
-    ) {
+    if (eleicao.situacao !== situacaoEsperada || this.processando() !== null || this.carregando()) {
       return;
     }
 
@@ -136,9 +125,7 @@ export class EleicaoPage {
 
     try {
       const alerta = await this.alertController.create({
-        header: abertura
-          ? 'Confirmar abertura'
-          : 'Confirmar encerramento',
+        header: abertura ? 'Confirmar abertura' : 'Confirmar encerramento',
 
         message: abertura
           ? `Deseja abrir a eleição #${eleicao.id}? Após a abertura, ela não poderá mais ser editada.`
@@ -170,21 +157,13 @@ export class EleicaoPage {
     } catch {
       this.finalizarOperacao();
 
-      await this.exibirMensagem(
-        'Erro',
-        'Não foi possível exibir a confirmação.'
-      );
+      await this.exibirMensagem('Erro', 'Não foi possível exibir a confirmação.');
     }
   }
 
-  private executarOperacao(
-    eleicao: Eleicao,
-    acao: 'abrir' | 'encerrar'
-  ) {
+  private executarOperacao(eleicao: Eleicao, acao: 'abrir' | 'encerrar') {
     const requisicao =
-      acao === 'abrir'
-        ? this.eleicaoService.abrir(eleicao.id)
-        : this.eleicaoService.encerrar(eleicao.id);
+      acao === 'abrir' ? this.eleicaoService.abrir(eleicao.id) : this.eleicaoService.encerrar(eleicao.id);
 
     requisicao.subscribe({
       next: () => {
@@ -193,9 +172,7 @@ export class EleicaoPage {
 
         void this.exibirMensagem(
           'Sucesso',
-          acao === 'abrir'
-            ? 'Eleição aberta com sucesso!'
-            : 'Eleição encerrada com sucesso!'
+          acao === 'abrir' ? 'Eleição aberta com sucesso!' : 'Eleição encerrada com sucesso!',
         );
       },
 
@@ -203,12 +180,9 @@ export class EleicaoPage {
         this.finalizarOperacao();
 
         void this.exibirMensagem(
-          acao === 'abrir'
-            ? 'Não foi possível abrir a eleição'
-            : 'Não foi possível encerrar a eleição',
+          acao === 'abrir' ? 'Não foi possível abrir a eleição' : 'Não foi possível encerrar a eleição',
 
-          erro.mensagem ||
-            `Ocorreu um erro ao ${acao} a eleição.`
+          erro.mensagem || `Ocorreu um erro ao ${acao} a eleição.`,
         );
       },
     });
@@ -219,10 +193,7 @@ export class EleicaoPage {
     this.acaoAtual.set(null);
   }
 
-  private async exibirMensagem(
-    titulo: string,
-    mensagem: string
-  ) {
+  private async exibirMensagem(titulo: string, mensagem: string) {
     const alerta = await this.alertController.create({
       header: titulo,
       message: mensagem,

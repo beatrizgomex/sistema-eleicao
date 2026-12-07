@@ -1,8 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import type { Observable } from 'rxjs';
+import { map } from 'rxjs';
+
+import type { Turno } from '../enums';
+import { SituacaoEleicao } from '../enums';
+import type { Eleicao } from '../models/models';
+
 import { ApiService } from './api.service';
-import { Eleicao } from '../models/models';
-import { Turno, SituacaoEleicao } from '../enums';
 
 export interface EleicaoRequest {
   data: string;
@@ -41,13 +45,7 @@ export class EleicaoService {
 
   eleicaoAtual(): Observable<Eleicao | null> {
     return this.listar().pipe(
-      map(
-        (eleicoes) =>
-          eleicoes.find(
-            (eleicao) =>
-              eleicao.situacao === SituacaoEleicao.ABERTA
-          ) ?? null
-      )
+      map((eleicoes) => eleicoes.find((eleicao) => eleicao.situacao === SituacaoEleicao.ABERTA) ?? null),
     );
   }
 }

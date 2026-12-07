@@ -1,16 +1,14 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+
+import { environment } from '../../../environments/environment';
+import { SituacaoEleicao, Turno } from '../enums';
+import type { Eleicao } from '../models/models';
 
 import { EleicaoService } from './eleicao.service';
 import type { EleicaoRequest } from './eleicao.service';
-import type { Eleicao } from '../models/models';
-import { SituacaoEleicao, Turno } from '../enums';
-import { environment } from '../../../environments/environment';
 
 describe('EleicaoService', () => {
   let service: EleicaoService;
@@ -33,11 +31,7 @@ describe('EleicaoService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        EleicaoService,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [EleicaoService, provideHttpClient(), provideHttpClientTesting()],
     });
 
     service = TestBed.inject(EleicaoService);

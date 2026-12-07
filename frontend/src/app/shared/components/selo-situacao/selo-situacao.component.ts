@@ -1,5 +1,6 @@
 import { Component, input, computed } from '@angular/core';
 import { IonBadge } from '@ionic/angular';
+
 import { SituacaoEleicao } from '../../../core/enums';
 
 @Component({

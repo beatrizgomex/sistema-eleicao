@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { of, throwError, Subject } from 'rxjs';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+import { SituacaoEleicao, Turno } from '../../../../core/enums';
+import type { Eleicao } from '../../../../core/models/models';
+import { EleicaoService } from '../../../../core/services/eleicao.service';
 
 import { FormularioEleicaoComponent } from './formulario-eleicao.component';
-import { EleicaoService } from '../../../../core/services/eleicao.service';
-import type { Eleicao } from '../../../../core/models/models';
-import { SituacaoEleicao, Turno } from '../../../../core/enums';
 
 describe('FormularioEleicaoComponent', () => {
   let component: FormularioEleicaoComponent;
@@ -46,9 +47,7 @@ describe('FormularioEleicaoComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(
-      FormularioEleicaoComponent,
-    );
+    fixture = TestBed.createComponent(FormularioEleicaoComponent);
 
     component = fixture.componentInstance;
   });
@@ -72,9 +71,7 @@ describe('FormularioEleicaoComponent', () => {
 
     component.salvar();
 
-    expect(serviceMock.cadastrar).toHaveBeenCalledWith(
-      dadosValidos,
-    );
+    expect(serviceMock.cadastrar).toHaveBeenCalledWith(dadosValidos);
 
     expect(serviceMock.atualizar).not.toHaveBeenCalled();
     expect(salvo).toHaveBeenCalledTimes(1);
@@ -100,13 +97,10 @@ describe('FormularioEleicaoComponent', () => {
 
     component.salvar();
 
-    expect(serviceMock.atualizar).toHaveBeenCalledWith(
-      1,
-      {
-        ...dadosValidos,
-        horaEncerramento: '18:00',
-      },
-    );
+    expect(serviceMock.atualizar).toHaveBeenCalledWith(1, {
+      ...dadosValidos,
+      horaEncerramento: '18:00',
+    });
 
     expect(serviceMock.cadastrar).not.toHaveBeenCalled();
     expect(salvo).toHaveBeenCalledTimes(1);
@@ -117,9 +111,7 @@ describe('FormularioEleicaoComponent', () => {
 
     component.salvar();
 
-    expect(component.erro()).toBe(
-      'Preencha todos os campos.',
-    );
+    expect(component.erro()).toBe('Preencha todos os campos.');
 
     expect(serviceMock.cadastrar).not.toHaveBeenCalled();
   });
@@ -133,9 +125,7 @@ describe('FormularioEleicaoComponent', () => {
 
     component.salvar();
 
-    expect(component.erro()).toBe(
-      'Informe uma data válida.',
-    );
+    expect(component.erro()).toBe('Informe uma data válida.');
 
     expect(serviceMock.cadastrar).not.toHaveBeenCalled();
   });
@@ -149,9 +139,7 @@ describe('FormularioEleicaoComponent', () => {
 
     component.salvar();
 
-    expect(component.erro()).toBe(
-      'Informe horários válidos.',
-    );
+    expect(component.erro()).toBe('Informe horários válidos.');
 
     expect(serviceMock.cadastrar).not.toHaveBeenCalled();
   });
@@ -165,9 +153,7 @@ describe('FormularioEleicaoComponent', () => {
 
     component.salvar();
 
-    expect(component.erro()).toBe(
-      'O horário de encerramento deve ser posterior ao horário de abertura.',
-    );
+    expect(component.erro()).toBe('O horário de encerramento deve ser posterior ao horário de abertura.');
 
     expect(serviceMock.cadastrar).not.toHaveBeenCalled();
   });
@@ -181,9 +167,7 @@ describe('FormularioEleicaoComponent', () => {
 
     component.salvar();
 
-    expect(component.erro()).toBe(
-      'O horário de encerramento deve ser posterior ao horário de abertura.',
-    );
+    expect(component.erro()).toBe('O horário de encerramento deve ser posterior ao horário de abertura.');
 
     expect(serviceMock.cadastrar).not.toHaveBeenCalled();
   });
@@ -237,10 +221,7 @@ describe('FormularioEleicaoComponent', () => {
   it('deve emitir o evento de cancelamento', () => {
     fixture.detectChanges();
 
-    const cancelado = vi.spyOn(
-      component.cancelado,
-      'emit',
-    );
+    const cancelado = vi.spyOn(component.cancelado, 'emit');
 
     component.cancelar();
 

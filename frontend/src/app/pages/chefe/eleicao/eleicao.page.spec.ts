@@ -2,13 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AlertController } from '@ionic/angular';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { of, throwError, Subject } from 'rxjs';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+import { SituacaoEleicao, Turno } from '../../../core/enums';
+import type { Eleicao } from '../../../core/models/models';
+import { EleicaoService } from '../../../core/services/eleicao.service';
 
 import { EleicaoPage } from './eleicao.page';
-import { EleicaoService } from '../../../core/services/eleicao.service';
-import type { Eleicao } from '../../../core/models/models';
-import { SituacaoEleicao, Turno } from '../../../core/enums';
 
 describe('EleicaoPage', () => {
   let component: EleicaoPage;
@@ -53,9 +54,7 @@ describe('EleicaoPage', () => {
   beforeEach(async () => {
     vi.resetAllMocks();
 
-    serviceMock.listar.mockReturnValue(
-      of([agendada, aberta, encerrada]),
-    );
+    serviceMock.listar.mockReturnValue(of([agendada, aberta, encerrada]));
 
     serviceMock.abrir.mockReturnValue(
       of({
@@ -77,9 +76,7 @@ describe('EleicaoPage', () => {
       role: 'confirm',
     });
 
-    alertControllerMock.create.mockResolvedValue(
-      alertaMock,
-    );
+    alertControllerMock.create.mockResolvedValue(alertaMock);
 
     await TestBed.configureTestingModule({
       imports: [EleicaoPage],
@@ -109,11 +106,7 @@ describe('EleicaoPage', () => {
 
     expect(serviceMock.listar).toHaveBeenCalledTimes(1);
 
-    expect(component.eleicoes()).toEqual([
-      agendada,
-      aberta,
-      encerrada,
-    ]);
+    expect(component.eleicoes()).toEqual([agendada, aberta, encerrada]);
 
     expect(component.carregando()).toBe(false);
   });
@@ -138,9 +131,7 @@ describe('EleicaoPage', () => {
 
     component.carregar();
 
-    expect(component.erro()).toBe(
-      'Erro ao consultar eleicoes',
-    );
+    expect(component.erro()).toBe('Erro ao consultar eleicoes');
 
     expect(component.carregando()).toBe(false);
   });
@@ -157,9 +148,7 @@ describe('EleicaoPage', () => {
 
     expect(component.exibirFormulario()).toBe(true);
 
-    expect(component.eleicaoSelecionada()).toEqual(
-      agendada,
-    );
+    expect(component.eleicaoSelecionada()).toEqual(agendada);
   });
 
   it('deve impedir a edicao de uma eleicao aberta', () => {
@@ -224,9 +213,7 @@ describe('EleicaoPage', () => {
 
     expect(serviceMock.abrir).not.toHaveBeenCalled();
 
-    expect(
-      alertControllerMock.create,
-    ).not.toHaveBeenCalled();
+    expect(alertControllerMock.create).not.toHaveBeenCalled();
   });
 
   it('deve encerrar uma eleicao apos a confirmacao', async () => {
@@ -259,14 +246,11 @@ describe('EleicaoPage', () => {
 
     expect(serviceMock.encerrar).not.toHaveBeenCalled();
 
-    expect(
-      alertControllerMock.create,
-    ).not.toHaveBeenCalled();
+    expect(alertControllerMock.create).not.toHaveBeenCalled();
   });
 
   it('deve exibir a mensagem de erro 409 da abertura', async () => {
-    const mensagem =
-      'Eleicao fora do horario permitido para abertura';
+    const mensagem = 'Eleicao fora do horario permitido para abertura';
 
     serviceMock.abrir.mockReturnValue(
       throwError(() => ({
@@ -289,8 +273,7 @@ describe('EleicaoPage', () => {
   });
 
   it('deve exibir a mensagem de erro 409 do encerramento', async () => {
-    const mensagem =
-      'Transicao de situacao nao permitida';
+    const mensagem = 'Transicao de situacao nao permitida';
 
     serviceMock.encerrar.mockReturnValue(
       throwError(() => ({
