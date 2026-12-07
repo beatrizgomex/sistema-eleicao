@@ -117,3 +117,112 @@ O eleitor nunca vai no corpo da requisição: o back-end descobre quem vota pelo
 | Cédula ou candidato inválido (400 e 404) | Mensagem da API com a opção de corrigir |
 | Falha de rede ao confirmar | Antes de mostrar o erro, o app confere se o voto entrou; se entrou, abre o comprovante, se não, deixa tentar de novo sem duplicar |
 | Clique duplo em Confirmar | O botão fica desabilitado enquanto a requisição está em andamento |
+
+
+## Eleição: telas, serviços e regras
+
+Tela do Chefe da Seção para consultar, cadastrar, alterar, abrir e encerrar eleições. Utiliza os endpoints `/eleicoes` do back-end, com os dados obtidos diretamente da API.
+
+### Telas
+
+| Rota | Tela | O que faz |
+|---|---|---|
+| `/chefe/eleicao` | Gerenciamento de eleições | Lista as eleições cadastradas, mostrando data, turno, horários e situação |
+| `/chefe/eleicao` | Formulário de cadastro | Permite cadastrar uma nova eleição |
+| `/chefe/eleicao` | Formulário de edição | Permite alterar os dados de uma eleição agendada |
+
+Os formulários de cadastro e edição utilizam o mesmo componente dentro da página de gerenciamento.
+
+### Fluxo
+
+1. O Chefe acessa a opção **Como está a eleição?** na tela inicial.
+2. A página carrega as eleições cadastradas através de `GET /eleicoes`.
+3. Ao selecionar **Nova eleição**, o formulário permite informar a data, o turno e os horários de abertura e encerramento. O cadastro envia `POST /eleicoes`.
+4. Ao selecionar **Editar**, o formulário carrega os dados da eleição selecionada e envia as alterações através de `PUT /eleicoes/{id}`.
+5. O botão **Abrir eleição** solicita confirmação e envia `PATCH /eleicoes/{id}/abrir`.
+6. O botão **Encerrar eleição** solicita confirmação e envia `PATCH /eleicoes/{id}/encerrar`.
+7. Após uma operação bem-sucedida, a lista é atualizada com os dados da API.
+
+### Regras de negócio
+
+| Situação | Cor do selo | Editar | Abrir | Encerrar |
+|---|---|---|---|---|
+| `AGENDADA` | Amarelo | Sim | Sim | Não |
+| `ABERTA` | Verde | Não | Não | Sim |
+| `ENCERRADA` | Cinza | Não | Não | Não |
+
+O ciclo de vida da eleição segue a ordem `AGENDADA → ABERTA → ENCERRADA`.
+
+Todos os campos do formulário são obrigatórios. O horário de encerramento deve ser posterior ao horário de abertura. A abertura só é permitida dentro da data e dos horários cadastrados, conforme a validação do back-end.
+
+Uma eleição encerrada não pode ser reaberta.
+
+### Endpoints utilizados
+
+| Método | Endpoint | Função |
+|---|---|---|
+| GET | `/eleicoes` | Listar eleições |
+| GET | `/eleicoes/{id}` | Consultar uma eleição pelo ID |
+| POST | `/eleicoes` | Cadastrar eleição |
+| PUT | `/eleicoes/{id}` | Alterar eleição agendada |
+| PATCH | `/eleicoes/{id}/abrir` | Abrir eleição |
+| PATCH | `/eleicoes/{id}/encerrar` | Encerrar eleição |
+
+### Organização
+
+| Arquivo | Função |
+|---|---|
+| `core/services/eleicao.service.ts` | Comunicação com a API de eleições através do `ApiService` |
+| `core/models/models.ts` | Interface com os dados da eleição |
+| `core/enums.ts` | Enums de situação e turno da eleição |
+| `pages/chefe/eleicao` | Página de gerenciamento das eleições |
+| `pages/chefe/eleicao/formulario` | Componente reutilizável para cadastro e edição |
+| `shared/components/selo-situacao` | Componente `app-selo-situacao`, responsável por exibir a situação da eleição com a cor correspondente |
+
+O `EleicaoService` também disponibiliza o método `eleicaoAtual()`, que consulta as eleições e retorna a primeira encontrada com situação `ABERTA`, ou `null` caso nenhuma esteja aberta. Esse método pode ser utilizado pelos demais módulos do aplicativo.
+
+Caso existam várias eleições abertas, o método retorna a primeira da lista recebida da API. A definição de uma eleição ativa única depende das regras do back-end e da integração entre os módulos.
+
+### Erros tratados
+
+| Situação | Comportamento |
+|---|---|
+| Campos obrigatórios vazios | Exibe uma mensagem e impede o envio |
+| Data ou horário inválido | Exibe uma mensagem de validação |
+| Encerramento anterior ou igual à abertura | Impede o cadastro ou a alteração e informa o erro |
+| Abertura fora do horário permitido (409) | Exibe a mensagem retornada pela API |
+| Transição de situação não permitida (409) | Exibe a mensagem retornada pela API |
+| Falha de comunicação com a API | Exibe uma mensagem de erro e permite tentar novamente na listagem |
+| Lista vazia | Informa que não existem eleições cadastradas |
+| Clique duplo durante uma operação | Bloqueia novas operações enquanto a requisição está em andamento |
+| Abertura ou encerramento por engano | Solicita confirmação antes de enviar a requisição |
+
+### Testes
+
+Foram implementados 49 testes unitários para o módulo de eleições.
+
+| Arquivo de teste | Quantidade |
+|---|---:|
+| `eleicao.service.spec.ts` | 11 |
+| `eleicao.page.spec.ts` | 20 |
+| `formulario-eleicao.component.spec.ts` | 12 |
+| `selo-situacao.component.spec.ts` | 6 |
+| **Total** | **49** |
+
+Os testes verificam as requisições HTTP, a listagem, o cadastro, a edição, as validações do formulário, as confirmações de abertura e encerramento, o tratamento de erros e a atualização dos selos de situação.
+
+Também foram realizados testes práticos com o aplicativo integrado ao Spring Boot e ao MySQL no ambiente de desenvolvimento, incluindo a confirmação do retorno HTTP 409 ao tentar abrir uma eleição fora do período permitido.
+
+Para executar os testes unitários:
+
+```bash
+npm run test:unit
+```
+
+Para compilar o aplicativo:
+
+```bash
+npm run build
+```
+
+Na validação realizada, os 49 testes do módulo e os 61 testes do projeto completo passaram com sucesso. A integração com a autenticação definitiva e as permissões dos perfis deve ser validada em conjunto com os demais módulos.
