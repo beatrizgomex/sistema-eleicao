@@ -77,13 +77,34 @@ export class FormularioEleicaoComponent implements OnInit {
     }
   }
 
-  salvar() {
-    if (this.salvando()) {
-      return;
+  private dataValida(data: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+      return false;
     }
 
-    this.erro.set('');
+    const dataConvertida = new Date(`${data}T00:00:00Z`);
 
+    return (
+      !Number.isNaN(dataConvertida.getTime()) &&
+      dataConvertida.toISOString().slice(0, 10) === data
+    );
+  }
+
+  private horarioEmSegundos(horario: string): number {
+    const formatoValido =
+      /^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?$/;
+
+    if (!formatoValido.test(horario)) {
+      return NaN;
+    }
+
+    const [horas, minutos, segundos = 0] =
+      horario.split(':').map(Number);
+
+    return horas * 3600 + minutos * 60 + segundos;
+  }
+
+  private validarFormulario(): boolean {
     if (
       !this.dados.data ||
       !this.dados.turno ||
@@ -91,6 +112,48 @@ export class FormularioEleicaoComponent implements OnInit {
       !this.dados.horaEncerramento
     ) {
       this.erro.set('Preencha todos os campos.');
+      return false;
+    }
+
+    if (!this.dataValida(this.dados.data)) {
+      this.erro.set('Informe uma data válida.');
+      return false;
+    }
+
+    const abertura = this.horarioEmSegundos(
+      this.dados.horaAbertura
+    );
+
+    const encerramento = this.horarioEmSegundos(
+      this.dados.horaEncerramento
+    );
+
+    if (
+      Number.isNaN(abertura) ||
+      Number.isNaN(encerramento)
+    ) {
+      this.erro.set('Informe horários válidos.');
+      return false;
+    }
+
+    if (encerramento <= abertura) {
+      this.erro.set(
+        'O horário de encerramento deve ser posterior ao horário de abertura.'
+      );
+      return false;
+    }
+
+    return true;
+  }
+
+  salvar() {
+    if (this.salvando()) {
+      return;
+    }
+
+    this.erro.set('');
+
+    if (!this.validarFormulario()) {
       return;
     }
 
