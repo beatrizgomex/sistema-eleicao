@@ -1,7 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-
-import { SeloSituacaoComponent } from '../../../shared/components/selo-situacao/selo-situacao.component';
-
 import { CommonModule } from '@angular/common';
 import {
   IonContent,
@@ -20,6 +17,8 @@ import {
 
 import { EleicaoService } from '../../../core/services/eleicao.service';
 import { Eleicao, ErroApi } from '../../../core/models/models';
+import { SeloSituacaoComponent } from '../../../shared/components/selo-situacao/selo-situacao.component';
+import { FormularioEleicaoComponent } from './formulario/formulario-eleicao.component';
 
 @Component({
   selector: 'app-eleicao',
@@ -39,9 +38,8 @@ import { Eleicao, ErroApi } from '../../../core/models/models';
     IonCardContent,
     IonButton,
     IonSpinner,
-       IonButton,
-    IonSpinner,
     SeloSituacaoComponent,
+    FormularioEleicaoComponent,
   ],
 })
 export class EleicaoPage {
@@ -50,8 +48,22 @@ export class EleicaoPage {
   eleicoes = signal<Eleicao[]>([]);
   carregando = signal(false);
   erro = signal('');
+  exibirFormulario = signal(false);
 
   ionViewWillEnter() {
+    this.carregar();
+  }
+
+  abrirFormulario() {
+    this.exibirFormulario.set(true);
+  }
+
+  fecharFormulario() {
+    this.exibirFormulario.set(false);
+  }
+
+  aoCadastrar() {
+    this.fecharFormulario();
     this.carregar();
   }
 

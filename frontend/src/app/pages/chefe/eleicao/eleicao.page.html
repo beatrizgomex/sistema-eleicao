@@ -13,6 +13,20 @@
   <p class="instrucao">
     Consulte as eleições cadastradas e acompanhe suas situações.
   </p>
+  @if (exibirFormulario()) {
+  <app-formulario-eleicao
+    (salvo)="aoCadastrar()"
+    (cancelado)="fecharFormulario()"
+  ></app-formulario-eleicao>
+} @else {
+  <ion-button
+    expand="block"
+    (click)="abrirFormulario()"
+  >
+    Nova eleição
+  </ion-button>
+}
+
 
   @if (carregando()) {
     <div class="centro">
