@@ -64,10 +64,11 @@
             {{ eleicao.horaEncerramento.slice(0, 5) }}
           </p>
 
-          <p>
-            <strong>Situação:</strong>
-            {{ eleicao.situacao }}
-          </p>
+         <p>
+  <strong>Situação:</strong>
+  <app-selo-situacao [situacao]="eleicao.situacao">
+  </app-selo-situacao>
+</p>
         </ion-card-content>
       </ion-card>
     }

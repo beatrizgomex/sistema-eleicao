@@ -1,4 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
+
+import { SeloSituacaoComponent } from '../../../shared/components/selo-situacao/selo-situacao.component';
+
 import { CommonModule } from '@angular/common';
 import {
   IonContent,
@@ -36,6 +39,9 @@ import { Eleicao, ErroApi } from '../../../core/models/models';
     IonCardContent,
     IonButton,
     IonSpinner,
+       IonButton,
+    IonSpinner,
+    SeloSituacaoComponent,
   ],
 })
 export class EleicaoPage {
