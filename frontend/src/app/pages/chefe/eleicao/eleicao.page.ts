@@ -13,6 +13,7 @@ import {
   IonCardContent,
   IonButton,
   IonSpinner,
+  AlertController,
 } from '@ionic/angular';
 
 import { EleicaoService } from '../../../core/services/eleicao.service';
@@ -45,6 +46,7 @@ import { FormularioEleicaoComponent } from './formulario/formulario-eleicao.comp
 })
 export class EleicaoPage {
   private eleicaoService = inject(EleicaoService);
+  private alertController = inject(AlertController);
 
   readonly SituacaoEleicao = SituacaoEleicao;
 
@@ -53,6 +55,7 @@ export class EleicaoPage {
   erro = signal('');
   exibirFormulario = signal(false);
   eleicaoSelecionada = signal<Eleicao | null>(null);
+  processando = signal<number | null>(null);
 
   ionViewWillEnter() {
     this.carregar();
@@ -98,5 +101,87 @@ export class EleicaoPage {
         this.carregando.set(false);
       },
     });
+  }
+
+  async confirmarAbertura(eleicao: Eleicao) {
+    if (
+      eleicao.situacao !== SituacaoEleicao.AGENDADA ||
+      this.processando() !== null
+    ) {
+      return;
+    }
+
+    this.processando.set(eleicao.id);
+
+    try {
+      const alerta = await this.alertController.create({
+        header: 'Confirmar abertura',
+        message:
+          `Deseja abrir a eleição #${eleicao.id}? ` +
+          'Após a abertura, ela não poderá mais ser editada.',
+        backdropDismiss: false,
+        buttons: [
+          {
+            text: 'Cancelar',
+            role: 'cancel',
+          },
+          {
+            text: 'Confirmar',
+            role: 'confirm',
+          },
+        ],
+      });
+
+      await alerta.present();
+
+      const resultado = await alerta.onDidDismiss();
+
+      if (resultado.role === 'confirm') {
+        this.abrirEleicao(eleicao);
+      } else {
+        this.processando.set(null);
+      }
+    } catch {
+      this.processando.set(null);
+      await this.exibirMensagem(
+        'Erro',
+        'Não foi possível exibir a confirmação.'
+      );
+    }
+  }
+
+  private abrirEleicao(eleicao: Eleicao) {
+    this.eleicaoService.abrir(eleicao.id).subscribe({
+      next: () => {
+        this.carregar();
+        this.processando.set(null);
+
+        void this.exibirMensagem(
+          'Sucesso',
+          'Eleição aberta com sucesso!'
+        );
+      },
+      error: (erro: ErroApi) => {
+        this.processando.set(null);
+
+        void this.exibirMensagem(
+          'Não foi possível abrir a eleição',
+          erro.mensagem || 'Ocorreu um erro ao abrir a eleição.'
+        );
+      },
+    });
+  }
+
+  private async exibirMensagem(
+    titulo: string,
+    mensagem: string
+  ) {
+    const alerta = await this.alertController.create({
+      header: titulo,
+      message: mensagem,
+      buttons: ['OK'],
+    });
+
+    await alerta.present();
   }
 }
