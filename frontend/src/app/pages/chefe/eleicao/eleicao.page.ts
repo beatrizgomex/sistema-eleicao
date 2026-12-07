@@ -56,6 +56,7 @@ export class EleicaoPage {
   exibirFormulario = signal(false);
   eleicaoSelecionada = signal<Eleicao | null>(null);
   processando = signal<number | null>(null);
+  acaoAtual = signal<'abrir' | 'encerrar' | null>(null);
 
   ionViewWillEnter() {
     this.carregar();
@@ -104,22 +105,47 @@ export class EleicaoPage {
   }
 
   async confirmarAbertura(eleicao: Eleicao) {
+    await this.confirmarOperacao(eleicao, 'abrir');
+  }
+
+  async confirmarEncerramento(eleicao: Eleicao) {
+    await this.confirmarOperacao(eleicao, 'encerrar');
+  }
+
+  private async confirmarOperacao(
+    eleicao: Eleicao,
+    acao: 'abrir' | 'encerrar'
+  ) {
+    const situacaoEsperada =
+      acao === 'abrir'
+        ? SituacaoEleicao.AGENDADA
+        : SituacaoEleicao.ABERTA;
+
     if (
-      eleicao.situacao !== SituacaoEleicao.AGENDADA ||
-      this.processando() !== null
+      eleicao.situacao !== situacaoEsperada ||
+      this.processando() !== null ||
+      this.carregando()
     ) {
       return;
     }
 
     this.processando.set(eleicao.id);
+    this.acaoAtual.set(acao);
+
+    const abertura = acao === 'abrir';
 
     try {
       const alerta = await this.alertController.create({
-        header: 'Confirmar abertura',
-        message:
-          `Deseja abrir a eleição #${eleicao.id}? ` +
-          'Após a abertura, ela não poderá mais ser editada.',
+        header: abertura
+          ? 'Confirmar abertura'
+          : 'Confirmar encerramento',
+
+        message: abertura
+          ? `Deseja abrir a eleição #${eleicao.id}? Após a abertura, ela não poderá mais ser editada.`
+          : `Deseja encerrar a eleição #${eleicao.id}? Após o encerramento, ela não poderá ser reaberta.`,
+
         backdropDismiss: false,
+
         buttons: [
           {
             text: 'Cancelar',
@@ -137,12 +163,13 @@ export class EleicaoPage {
       const resultado = await alerta.onDidDismiss();
 
       if (resultado.role === 'confirm') {
-        this.abrirEleicao(eleicao);
+        this.executarOperacao(eleicao, acao);
       } else {
-        this.processando.set(null);
+        this.finalizarOperacao();
       }
     } catch {
-      this.processando.set(null);
+      this.finalizarOperacao();
+
       await this.exibirMensagem(
         'Erro',
         'Não foi possível exibir a confirmação.'
@@ -150,26 +177,46 @@ export class EleicaoPage {
     }
   }
 
-  private abrirEleicao(eleicao: Eleicao) {
-    this.eleicaoService.abrir(eleicao.id).subscribe({
+  private executarOperacao(
+    eleicao: Eleicao,
+    acao: 'abrir' | 'encerrar'
+  ) {
+    const requisicao =
+      acao === 'abrir'
+        ? this.eleicaoService.abrir(eleicao.id)
+        : this.eleicaoService.encerrar(eleicao.id);
+
+    requisicao.subscribe({
       next: () => {
         this.carregar();
-        this.processando.set(null);
+        this.finalizarOperacao();
 
         void this.exibirMensagem(
           'Sucesso',
-          'Eleição aberta com sucesso!'
+          acao === 'abrir'
+            ? 'Eleição aberta com sucesso!'
+            : 'Eleição encerrada com sucesso!'
         );
       },
+
       error: (erro: ErroApi) => {
-        this.processando.set(null);
+        this.finalizarOperacao();
 
         void this.exibirMensagem(
-          'Não foi possível abrir a eleição',
-          erro.mensagem || 'Ocorreu um erro ao abrir a eleição.'
+          acao === 'abrir'
+            ? 'Não foi possível abrir a eleição'
+            : 'Não foi possível encerrar a eleição',
+
+          erro.mensagem ||
+            `Ocorreu um erro ao ${acao} a eleição.`
         );
       },
     });
+  }
+
+  private finalizarOperacao() {
+    this.processando.set(null);
+    this.acaoAtual.set(null);
   }
 
   private async exibirMensagem(
