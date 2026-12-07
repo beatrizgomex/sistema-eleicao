@@ -17,6 +17,7 @@ import {
 
 import { EleicaoService } from '../../../core/services/eleicao.service';
 import { Eleicao, ErroApi } from '../../../core/models/models';
+import { SituacaoEleicao } from '../../../core/enums';
 import { SeloSituacaoComponent } from '../../../shared/components/selo-situacao/selo-situacao.component';
 import { FormularioEleicaoComponent } from './formulario/formulario-eleicao.component';
 
@@ -45,24 +46,38 @@ import { FormularioEleicaoComponent } from './formulario/formulario-eleicao.comp
 export class EleicaoPage {
   private eleicaoService = inject(EleicaoService);
 
+  readonly SituacaoEleicao = SituacaoEleicao;
+
   eleicoes = signal<Eleicao[]>([]);
   carregando = signal(false);
   erro = signal('');
   exibirFormulario = signal(false);
+  eleicaoSelecionada = signal<Eleicao | null>(null);
 
   ionViewWillEnter() {
     this.carregar();
   }
 
   abrirFormulario() {
+    this.eleicaoSelecionada.set(null);
+    this.exibirFormulario.set(true);
+  }
+
+  editarEleicao(eleicao: Eleicao) {
+    if (eleicao.situacao !== SituacaoEleicao.AGENDADA) {
+      return;
+    }
+
+    this.eleicaoSelecionada.set(eleicao);
     this.exibirFormulario.set(true);
   }
 
   fecharFormulario() {
     this.exibirFormulario.set(false);
+    this.eleicaoSelecionada.set(null);
   }
 
-  aoCadastrar() {
+  aoSalvar() {
     this.fecharFormulario();
     this.carregar();
   }

@@ -1,12 +1,22 @@
 <ion-card>
   <ion-card-header>
-    <ion-card-title>Cadastrar eleição</ion-card-title>
+    <ion-card-title>
+      @if (eleicao()) {
+        Editar eleição #{{ eleicao()?.id }}
+      } @else {
+        Cadastrar eleição
+      }
+    </ion-card-title>
   </ion-card-header>
 
   <ion-card-content>
-    <form (ngSubmit)="cadastrar()">
+    <form (ngSubmit)="salvar()">
       <p class="instrucao">
-        Preencha os dados da nova eleição.
+        @if (eleicao()) {
+          Altere os dados da eleição.
+        } @else {
+          Preencha os dados da nova eleição.
+        }
       </p>
 
       <ion-input
@@ -71,6 +81,8 @@
       >
         @if (salvando()) {
           <ion-spinner name="crescent"></ion-spinner>
+        } @else if (eleicao()) {
+          Salvar alterações
         } @else {
           Cadastrar eleição
         }

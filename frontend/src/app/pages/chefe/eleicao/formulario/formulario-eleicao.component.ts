@@ -1,4 +1,11 @@
-import { Component, inject, signal, output } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  input,
+  output,
+  OnInit,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonCard,
@@ -18,7 +25,7 @@ import {
 } from '../../../../core/services/eleicao.service';
 
 import { Turno } from '../../../../core/enums';
-import { ErroApi } from '../../../../core/models/models';
+import { Eleicao, ErroApi } from '../../../../core/models/models';
 
 @Component({
   selector: 'app-formulario-eleicao',
@@ -37,10 +44,12 @@ import { ErroApi } from '../../../../core/models/models';
     IonSpinner,
   ],
 })
-export class FormularioEleicaoComponent {
+export class FormularioEleicaoComponent implements OnInit {
   private eleicaoService = inject(EleicaoService);
 
   readonly Turno = Turno;
+
+  eleicao = input<Eleicao | null>(null);
 
   salvo = output<void>();
   cancelado = output<void>();
@@ -55,7 +64,20 @@ export class FormularioEleicaoComponent {
     horaEncerramento: '',
   };
 
-  cadastrar() {
+  ngOnInit() {
+    const eleicaoAtual = this.eleicao();
+
+    if (eleicaoAtual) {
+      this.dados = {
+        data: eleicaoAtual.data,
+        turno: eleicaoAtual.turno,
+        horaAbertura: eleicaoAtual.horaAbertura,
+        horaEncerramento: eleicaoAtual.horaEncerramento,
+      };
+    }
+  }
+
+  salvar() {
     if (this.salvando()) {
       return;
     }
@@ -74,14 +96,20 @@ export class FormularioEleicaoComponent {
 
     this.salvando.set(true);
 
-    this.eleicaoService.cadastrar(this.dados).subscribe({
+    const eleicaoAtual = this.eleicao();
+
+    const requisicao = eleicaoAtual
+      ? this.eleicaoService.atualizar(eleicaoAtual.id, this.dados)
+      : this.eleicaoService.cadastrar(this.dados);
+
+    requisicao.subscribe({
       next: () => {
         this.salvando.set(false);
         this.salvo.emit();
       },
       error: (erro: ErroApi) => {
         this.erro.set(
-          erro.mensagem || 'Não foi possível cadastrar a eleição.'
+          erro.mensagem || 'Não foi possível salvar a eleição.'
         );
         this.salvando.set(false);
       },
