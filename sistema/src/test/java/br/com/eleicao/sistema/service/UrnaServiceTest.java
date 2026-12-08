@@ -9,7 +9,7 @@ import br.com.eleicao.sistema.candidato.service.CandidatoService;
 import br.com.eleicao.sistema.eleicao.model.Eleicao;
 import br.com.eleicao.sistema.eleicao.service.EleicaoService;
 import br.com.eleicao.sistema.eleitor.model.Eleitor;
-import br.com.eleicao.sistema.eleitor.repository.EleitorRepository;
+import br.com.eleicao.sistema.auth.repository.UsuarioRepository;
 import br.com.eleicao.sistema.shared.enums.Cargo;
 import br.com.eleicao.sistema.shared.enums.Perfil;
 import br.com.eleicao.sistema.shared.enums.SituacaoEleicao;
@@ -65,7 +65,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class UrnaServiceTest {
 
-    @Mock EleitorRepository eleitorRepository;
+    @Mock UsuarioRepository usuarioRepository;
     @Mock CandidatoRepository candidatoRepository;
     @Mock CandidatoService candidatoService;
     @Mock EleicaoService eleicaoService;
@@ -82,7 +82,7 @@ class UrnaServiceTest {
 
     @BeforeEach
     void setUp() {
-        urnaService = new UrnaService(eleitorRepository, candidatoRepository, candidatoService,
+        urnaService = new UrnaService(usuarioRepository, candidatoRepository, candidatoService,
                 eleicaoService, votoRepository, comprovanteRepository, usuarioLogadoProvider);
         ReflectionTestUtils.setField(urnaService, "entityManager", entityManager);
     }
@@ -93,12 +93,12 @@ class UrnaServiceTest {
         when(usuarioLogado.getPerfil()).thenReturn(perfil);
     }
 
-    private Eleitor logarEleitor() {
+    private void logarEleitor() {
         logarComo(Perfil.ELEITOR);
-        Eleitor eleitor = new Eleitor();
-        eleitor.setId(1L);
-        when(eleitorRepository.findByUsuarioId(7L)).thenReturn(Optional.of(eleitor));
-        return eleitor;
+        Usuario eleitor = new Usuario();
+        eleitor.setId(7L);
+        eleitor.setPerfil(Perfil.ELEITOR);
+        when(usuarioRepository.findById(7L)).thenReturn(Optional.of(eleitor));
     }
 
     private void eleicao(SituacaoEleicao situacao) {
@@ -111,7 +111,7 @@ class UrnaServiceTest {
     private void prontoParaVotar(Cargo... cargos) {
         logarEleitor();
         eleicao(SituacaoEleicao.ABERTA);
-        when(comprovanteRepository.existsByEleitorIdAndEleicaoId(1L, 1L)).thenReturn(false);
+        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(false);
         when(candidatoRepository.findCargosEmDisputa(1L)).thenReturn(List.of(cargos));
     }
 
@@ -152,7 +152,7 @@ class UrnaServiceTest {
         assertNull(votos.get(1).getCandidato());
 
         verify(comprovanteRepository).saveAndFlush(comprovanteGravado.capture());
-        assertEquals(1L, comprovanteGravado.getValue().getEleitor().getId());
+        assertEquals(7L, comprovanteGravado.getValue().getUsuario().getId());
         assertEquals(comprovanteGravado.getValue().getCodigo(), resposta.codigo());
         assertTrue(resposta.codigo().matches("[0-9A-F]{4}(-[0-9A-F]{4}){3}"));
     }
@@ -212,7 +212,7 @@ class UrnaServiceTest {
     void votar_jaVotou() {
         logarEleitor();
         eleicao(SituacaoEleicao.ABERTA);
-        when(comprovanteRepository.existsByEleitorIdAndEleicaoId(1L, 1L)).thenReturn(true);
+        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(true);
 
         assertStatus(HttpStatus.CONFLICT, () -> urnaService.votar(cedula(new VotoRequest(GOVERNADOR, BRANCO, null))));
         verifyNoInteractions(votoRepository);
@@ -287,7 +287,7 @@ class UrnaServiceTest {
     @DisplayName("retorna 404 no comprovante de quem não votou")
     void consultarComprovante_naoVotou() {
         logarEleitor();
-        when(comprovanteRepository.findByEleitorIdAndEleicaoId(1L, 1L)).thenReturn(Optional.empty());
+        when(comprovanteRepository.findByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(Optional.empty());
 
         assertStatus(HttpStatus.NOT_FOUND, () -> urnaService.consultarComprovante(1L));
     }
@@ -316,5 +316,58 @@ class UrnaServiceTest {
         verify(comprovanteRepository).saveAndFlush(comprovanteGravado.capture());
         assertEquals(usuarioCandidato, comprovanteGravado.getValue().getUsuario());
         assertEquals(comprovanteGravado.getValue().getCodigo(), resposta.codigo());
+    }
+
+    private void eleicaoSemTrava(SituacaoEleicao situacao) {
+        Eleicao eleicao = new Eleicao();
+        eleicao.setId(1L);
+        eleicao.setSituacao(situacao);
+        when(entityManager.find(Eleicao.class, 1L)).thenReturn(eleicao);
+    }
+
+    @Test
+    @DisplayName("prévia devolve cada escolha com o candidato e não grava nada")
+    void previa_cedulaValida() {
+        logarEleitor();
+        eleicaoSemTrava(SituacaoEleicao.ABERTA);
+        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(false);
+        when(candidatoRepository.findCargosEmDisputa(1L)).thenReturn(List.of(GOVERNADOR, PRESIDENTE));
+        Partido partido = new Partido();
+        partido.setSigla("PAZ");
+        Candidato candidato = candidato(GOVERNADOR, 10);
+        candidato.setNome("Ana Lima");
+        candidato.setPartido(partido);
+
+        List<EscolhaResponse> escolhas = urnaService.previa(cedula(
+                new VotoRequest(GOVERNADOR, CANDIDATO, 10),
+                new VotoRequest(PRESIDENTE, BRANCO, null)));
+
+        assertEquals(2, escolhas.size());
+        assertEquals("Ana Lima", escolhas.get(0).candidato());
+        assertEquals("PAZ", escolhas.get(0).partido());
+        assertEquals(10, escolhas.get(0).numero());
+        assertEquals(BRANCO, escolhas.get(1).tipo());
+        assertNull(escolhas.get(1).candidato());
+        verifyNoInteractions(votoRepository);
+        verify(comprovanteRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("prévia rejeita com 409 quando a eleição não está aberta")
+    void previa_eleicaoEncerrada() {
+        logarEleitor();
+        eleicaoSemTrava(SituacaoEleicao.ENCERRADA);
+
+        assertStatus(HttpStatus.CONFLICT, () -> urnaService.previa(cedula(new VotoRequest(GOVERNADOR, BRANCO, null))));
+    }
+
+    @Test
+    @DisplayName("prévia rejeita com 409 quem já votou")
+    void previa_jaVotou() {
+        logarEleitor();
+        eleicaoSemTrava(SituacaoEleicao.ABERTA);
+        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(true);
+
+        assertStatus(HttpStatus.CONFLICT, () -> urnaService.previa(cedula(new VotoRequest(GOVERNADOR, BRANCO, null))));
     }
 }
