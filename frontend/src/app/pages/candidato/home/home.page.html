@@ -1,13 +1,47 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>home</ion-title>
+    <ion-title>Início</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">home</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <h1>Olá, {{ usuario()?.login }}.</h1>
+  <p class="instrucao">Acompanhe a eleição e vote com a sua conta.</p>
+
+  @if (carregando()) {
+  <app-loading mensagem="Carregando a eleição..." />
+  } @else if (erro(); as erro) {
+  <app-erro [mensagem]="erro.mensagem" [status]="erro.status" (tentarDeNovo)="carregar()" />
+  } @else if (eleicao(); as eleicao) {
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>{{ turno(eleicao.turno) }}</ion-card-subtitle>
+      <ion-card-title>Eleição de {{ eleicao.data | date: 'dd/MM/yyyy' }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <app-selo-situacao [situacao]="eleicao.situacao" />
+    </ion-card-content>
+  </ion-card>
+  } @else {
+  <app-lista-vazia
+    titulo="Nenhuma eleição cadastrada"
+    mensagem="Quando o Chefe da Seção cadastrar a eleição, ela aparece aqui."
+  />
+  }
+
+  <app-menu-botao
+    titulo="Votar"
+    descricao="O candidato também vota, com a própria conta."
+    (click)="ir('/eleitor/home')"
+  />
+  <app-menu-botao
+    titulo="Parcial do meu cargo"
+    descricao="Veja como está a contagem enquanto a votação está aberta."
+    (click)="ir('/apuracao/parcial')"
+  />
+  <app-menu-botao
+    titulo="Resultado"
+    descricao="Disponível depois que a eleição for encerrada."
+    (click)="ir('/apuracao/resultado')"
+  />
 </ion-content>
