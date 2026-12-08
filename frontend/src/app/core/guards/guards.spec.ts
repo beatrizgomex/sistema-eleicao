@@ -173,6 +173,18 @@ describe('app.routes.ts', () => {
     expect(grupo?.data?.['perfis']).toEqual(perfis);
   });
 
+  it('só login e sobre abrem uma tela fora dos grupos protegidos', () => {
+    const telasSemGrupo = rotasDoApp.filter((rota) => rota.loadComponent || rota.component).map((rota) => rota.path);
+
+    expect(telasSemGrupo).toEqual(['login', 'sobre']);
+  });
+
+  it('cada tela protegida é declarada uma vez só', () => {
+    const caminhos = rotasDoApp.flatMap((rota) => rota.children ?? []).map((filha) => filha.path);
+
+    expect(new Set(caminhos).size).toBe(caminhos.length);
+  });
+
   it('login e sobre são públicas', () => {
     const login = rotasDoApp.find((rota) => rota.path === 'login');
     const sobre = rotasDoApp.find((rota) => rota.path === 'sobre');

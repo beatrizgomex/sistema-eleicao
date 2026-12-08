@@ -93,16 +93,6 @@ export const routes: Routes = [
         path: 'eleitor/previa',
         loadComponent: () => import('./pages/eleitor/previa/previa.page').then((m) => m.PreviaPage),
       },
-
-      { path: 'eleitor/home', loadComponent: () => import('./pages/eleitor/home/home.page').then((m) => m.HomePage) },
-      {
-        path: 'eleitor/votacao',
-        loadComponent: () => import('./pages/eleitor/votacao/votacao.page').then((m) => m.VotacaoPage),
-      },
-      {
-        path: 'eleitor/previa',
-        loadComponent: () => import('./pages/eleitor/previa/previa.page').then((m) => m.PreviaPage),
-      },
       {
         path: 'eleitor/comprovante',
         loadComponent: () => import('./pages/eleitor/comprovante/comprovante.page').then((m) => m.ComprovantePage),
@@ -123,11 +113,6 @@ export const routes: Routes = [
     ],
   },
 
-  // ----- Apuração -----
-  {
-    path: 'apuracao/parcial',
-    loadComponent: () => import('./pages/apuracao/parcial/parcial.page').then((m) => m.ParcialPage),
-  },
   // ----- Apuração (os três perfis; o filtro do cargo do candidato é feito pelo back) -----
   {
     path: '',
