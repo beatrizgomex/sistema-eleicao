@@ -1,13 +1,82 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>resultado</ion-title>
+    <ion-title>Resultado</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="atualizar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">resultado</ion-title>
+      <ion-title size="large">Resultado</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <ion-list>
+    <ion-item>
+      <ion-select
+        label="Eleição"
+        labelPlacement="stacked"
+        interface="popover"
+        [value]="eleicaoId()"
+        (ionChange)="selecionarEleicao($event.detail.value)"
+      >
+        @for (eleicao of eleicoes(); track eleicao.id) {
+          <ion-select-option [value]="eleicao.id">{{ eleicao.data }} · {{ eleicao.situacao }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+  </ion-list>
+
+  @if (erro(); as mensagem) {
+    <ion-text color="medium">
+      <p class="aviso">{{ mensagem }}</p>
+    </ion-text>
+  }
+
+  @if (carregando() && resultados().length === 0) {
+    <div class="centro">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  }
+
+  @for (r of resultados(); track r.cargo) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ rotulosCargo[r.cargo] }}</ion-card-title>
+        @if (r.empate) {
+          <ion-card-subtitle color="warning">Empate: não há vencedor</ion-card-subtitle>
+        } @else if (r.vencedor; as vencedor) {
+          <ion-card-subtitle color="success">Vencedor: {{ vencedor.nome }} ({{ vencedor.votos }} votos)</ion-card-subtitle>
+        }
+      </ion-card-header>
+      <ion-card-content>
+        <app-grafico-barras [candidatos]="r.candidatos" />
+
+        <ion-list>
+          @for (candidato of r.candidatos; track candidato.id) {
+            <ion-item>
+              <ion-label>{{ candidato.nome }}</ion-label>
+              <ion-note slot="end">{{ candidato.votos }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+
+        <ion-list class="votos-especiais">
+          <ion-item>
+            <ion-label>Brancos (não contam como vencedor)</ion-label>
+            <ion-note slot="end">{{ r.brancos }}</ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Nulos (não contam como vencedor)</ion-label>
+            <ion-note slot="end">{{ r.nulos }}</ion-note>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  }
 </ion-content>
+

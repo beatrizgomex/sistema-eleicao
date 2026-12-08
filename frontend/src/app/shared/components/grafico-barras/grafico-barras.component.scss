@@ -1,0 +1,43 @@
+.grafico {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) 3fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trilha {
+  background: var(--ion-color-light, #f4f5f8);
+  border-radius: 4px;
+  height: 16px;
+  overflow: hidden;
+}
+
+.barra {
+  background: var(--ion-color-primary, #3880ff);
+  border-radius: 4px;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.valor {
+  font-variant-numeric: tabular-nums;
+  min-width: 2ch;
+  text-align: right;
+}
+
+.vazio {
+  color: var(--ion-color-medium, #92949c);
+  margin: 0;
+}

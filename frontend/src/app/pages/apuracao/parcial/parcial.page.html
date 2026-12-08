@@ -1,13 +1,98 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>parcial</ion-title>
+    <ion-title>Apuração parcial</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="atualizar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">parcial</ion-title>
+      <ion-title size="large">Apuração parcial</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <ion-list>
+    <ion-item>
+      <ion-select
+        label="Eleição"
+        labelPlacement="stacked"
+        interface="popover"
+        [value]="eleicaoId()"
+        (ionChange)="selecionarEleicao($event.detail.value)"
+      >
+        @for (eleicao of eleicoes(); track eleicao.id) {
+          <ion-select-option [value]="eleicao.id">{{ eleicao.data }} · {{ eleicao.situacao }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    @if (cargoFixo(); as cargo) {
+      <ion-item>
+        <ion-label>Cargo: {{ rotulosCargo[cargo] }}</ion-label>
+      </ion-item>
+    } @else {
+      <ion-item>
+        <ion-select
+          label="Cargo"
+          labelPlacement="stacked"
+          interface="popover"
+          [value]="cargoSelecionado()"
+          (ionChange)="selecionarCargo($event.detail.value)"
+        >
+          @for (cargo of cargos; track cargo) {
+            <ion-select-option [value]="cargo">{{ rotulosCargo[cargo] }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+    }
+  </ion-list>
+
+  @if (erro(); as mensagem) {
+    <ion-card color="danger">
+      <ion-card-content>{{ mensagem }}</ion-card-content>
+    </ion-card>
+  }
+
+  @if (carregando() && !dados()) {
+    <div class="centro">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  }
+
+  @if (dados(); as d) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ rotulosCargo[d.cargo] }}</ion-card-title>
+        <ion-card-subtitle>{{ total() }} votos apurados · atualização a cada 5 segundos</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <app-grafico-barras [candidatos]="d.candidatos" />
+
+        <ion-list>
+          @for (candidato of d.candidatos; track candidato.id) {
+            <ion-item [class.zerado]="candidato.votos === 0">
+              <ion-label>{{ candidato.nome }}</ion-label>
+              <ion-note slot="end">{{ candidato.votos }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+
+        <ion-list class="votos-especiais">
+          <ion-item>
+            <ion-label>Brancos</ion-label>
+            <ion-note slot="end">{{ d.brancos }}</ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Nulos</ion-label>
+            <ion-note slot="end">{{ d.nulos }}</ion-note>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  }
 </ion-content>
+
