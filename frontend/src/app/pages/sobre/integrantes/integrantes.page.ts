@@ -25,7 +25,7 @@ export const INTEGRANTES: readonly string[] = [
   'Ana Karolyna Bessa',
   'Beatriz Gomes',
   'Caio Contursi',
-  'Enzo',
+  'Enzo Paulino',
   'Michael Silva',
 ];
 
