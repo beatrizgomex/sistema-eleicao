@@ -102,8 +102,9 @@ Pré-requisitos: Android Studio (com o Android SDK) e o JDK 21.
 
 Cuidados de rede no aparelho:
 
-- A API é HTTP (sem HTTPS). O Android bloqueia HTTP por padrão, então o app precisa liberar tráfego sem criptografia (`server.cleartext` no `capacitor.config.ts`).
-- O app instalado não usa o `proxy.conf.js`. Como o back não configura CORS, as chamadas precisam sair pelo HTTP nativo do Capacitor (`plugins.CapacitorHttp.enabled` no `capacitor.config.ts`) ou o back precisa liberar a origem do app.
+- A API é HTTP (sem HTTPS). O Android bloqueia HTTP por padrão, então o `capacitor.config.ts` liga `server.cleartext`, e o `npx cap sync android` gera o `res/xml/network_security_config.xml` que libera o tráfego sem criptografia.
+- O app instalado não usa o `proxy.conf.js`. Como o back não configura CORS, o `capacitor.config.ts` liga `plugins.CapacitorHttp.enabled`, e as chamadas saem pelo HTTP nativo do Capacitor.
+- Depois de instalar ou atualizar um plugin do Capacitor (por exemplo, `@capacitor/preferences`, que guarda o token), rode `npx cap sync android` e faça commit dos arquivos que mudarem em `android/`. Sem isso o plugin não entra no APK e a chamada falha no aparelho.
 - O firewall do computador precisa aceitar conexões na porta 8080.
 
 ## Autenticação e navegação
