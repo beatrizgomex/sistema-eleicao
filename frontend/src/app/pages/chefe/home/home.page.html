@@ -31,4 +31,18 @@
     </ion-card-header>
     <ion-card-content>Veja a situação, abra ou encerre a votação.</ion-card-content>
   </ion-card>
+
+  <ion-card button (click)="ir('/apuracao/parcial')">
+    <ion-card-header>
+      <ion-card-title>Como está a apuração?</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>Acompanhe os votos recebidos por cada candidato durante a eleição.</ion-card-content>
+  </ion-card>
+
+  <ion-card button (click)="ir('/apuracao/resultado')">
+    <ion-card-header>
+      <ion-card-title>Qual foi o resultado final?</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>Veja quem foi eleito em cada cargo após o encerramento da eleição.</ion-card-content>
+  </ion-card>
 </ion-content>

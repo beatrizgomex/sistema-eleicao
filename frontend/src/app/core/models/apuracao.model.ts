@@ -1,4 +1,4 @@
-import { Cargo, SituacaoEleicao, Turno } from '../enums';
+import { Cargo } from '../enums';
 
 export interface CandidatoVotos {
   id: number;
@@ -20,13 +20,4 @@ export interface ResultadoCargo {
   nulos: number;
   vencedor: CandidatoVotos | null;
   empate: boolean;
-}
-
-export interface EleicaoResumo {
-  id: number;
-  data: string;
-  turno: Turno;
-  horaAbertura: string;
-  horaEncerramento: string;
-  situacao: SituacaoEleicao;
 }

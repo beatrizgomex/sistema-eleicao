@@ -68,7 +68,10 @@ export const routes: Routes = [
   { path: 'candidato/home', loadComponent: () => import('./pages/candidato/home/home.page').then((m) => m.HomePage) },
 
   // ----- Apuração -----
-  { path: 'apuracao/parcial', loadComponent: () => import('./pages/apuracao/parcial/parcial.page').then((m) => m.ParcialPage) },
+  {
+    path: 'apuracao/parcial',
+    loadComponent: () => import('./pages/apuracao/parcial/parcial.page').then((m) => m.ParcialPage),
+  },
   {
     path: 'apuracao/resultado',
     loadComponent: () => import('./pages/apuracao/resultado/resultado.page').then((m) => m.ResultadoPage),

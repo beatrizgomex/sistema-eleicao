@@ -1,7 +1,9 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  IonBackButton,
+  IonButtons,
   IonCard,
   IonCardContent,
   IonCardHeader,
@@ -24,17 +26,25 @@ import {
   RefresherCustomEvent,
 } from '@ionic/angular';
 import { Observable, Subscription, catchError, finalize, map, of } from 'rxjs';
+import { CARGO_DESCRICAO } from '../../../core/cadastro-tipos';
 import { SituacaoEleicao } from '../../../core/enums';
-import { EleicaoResumo, ResultadoCargo } from '../../../core/models/apuracao.model';
+import { ResultadoCargo } from '../../../core/models/apuracao.model';
+import type { Eleicao, ErroApi } from '../../../core/models/models';
 import { ApuracaoService } from '../../../core/services/apuracao.service';
-import { ROTULOS_CARGO } from '../parcial/parcial.page';
+import { EleicaoService } from '../../../core/services/eleicao.service';
 import { GraficoBarrasComponent } from '../../../shared/components/grafico-barras/grafico-barras.component';
+import { SeloSituacaoComponent } from '../../../shared/components/selo-situacao/selo-situacao.component';
+
+type ResultadoConsulta = { dados: ResultadoCargo[] } | { erro: string };
 
 @Component({
   selector: 'app-resultado',
   templateUrl: './resultado.page.html',
   styleUrls: ['./resultado.page.scss'],
   imports: [
+    CommonModule,
+    IonBackButton,
+    IonButtons,
     IonContent,
     IonHeader,
     IonTitle,
@@ -55,34 +65,52 @@ import { GraficoBarrasComponent } from '../../../shared/components/grafico-barra
     IonCardSubtitle,
     IonCardContent,
     GraficoBarrasComponent,
+    SeloSituacaoComponent,
   ],
 })
-export class ResultadoPage implements OnInit {
+export class ResultadoPage {
   private readonly apuracao = inject(ApuracaoService);
+  private readonly eleicaoService = inject(EleicaoService);
   private readonly destroyRef = inject(DestroyRef);
   private consultaEmAndamento: Subscription | null = null;
 
-  readonly rotulosCargo = ROTULOS_CARGO;
-  readonly eleicoes = signal<EleicaoResumo[]>([]);
+  readonly cargoDescricao = CARGO_DESCRICAO;
+  readonly eleicoes = signal<Eleicao[]>([]);
   readonly eleicaoId = signal<number | null>(null);
+  readonly eleicaoAtual = computed(() => this.eleicoes().find((e) => e.id === this.eleicaoId()) ?? null);
   readonly resultados = signal<ResultadoCargo[]>([]);
   readonly erro = signal<string | null>(null);
   readonly carregando = signal(false);
+  // Fica verdadeiro depois que a lista de eleições chega, para não mostrar "nenhuma eleição" antes da hora.
+  readonly eleicoesCarregadas = signal(false);
 
-  ngOnInit(): void {
-    this.apuracao
-      .listarEleicoes()
+  ionViewWillEnter(): void {
+    this.eleicaoService
+      .listar()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (eleicoes) => {
           this.eleicoes.set(eleicoes);
-          const padrao = eleicoes.find((e) => e.situacao === SituacaoEleicao.ENCERRADA) ?? eleicoes[0];
+          this.eleicoesCarregadas.set(true);
+          // O resultado só existe depois do encerramento, então a seleção automática usa apenas eleições ENCERRADAS.
+          const padrao = eleicoes.find((e) => e.situacao === SituacaoEleicao.ENCERRADA);
           if (padrao) {
             this.eleicaoId.set(padrao.id);
             this.carregar();
+          } else {
+            this.eleicaoId.set(null);
+            this.resultados.set([]);
+            this.erro.set(
+              eleicoes.length === 0
+                ? 'Nenhuma eleição cadastrada ainda.'
+                : 'Ainda não há eleição encerrada. O resultado aparece depois que a eleição for encerrada.',
+            );
           }
         },
-        error: () => this.erro.set('Não foi possível carregar as eleições.'),
+        error: (erro: ErroApi) => {
+          this.eleicoesCarregadas.set(true);
+          this.erro.set(erro.mensagem || 'Não foi possível carregar as eleições.');
+        },
       });
   }
 
@@ -123,22 +151,12 @@ export class ResultadoPage implements OnInit {
       });
   }
 
-  private consultar(eleicaoId: number): Observable<{ dados: ResultadoCargo[] } | { erro: string }> {
+  private consultar(eleicaoId: number): Observable<ResultadoConsulta> {
     return this.apuracao.resultado(eleicaoId).pipe(
-      map((dados) => ({ dados })),
-      catchError((err: HttpErrorResponse) => of({ erro: this.mensagemErro(err) })),
+      map((dados): ResultadoConsulta => ({ dados })),
+      catchError((erro: ErroApi) =>
+        of<ResultadoConsulta>({ erro: erro.mensagem || 'Não foi possível carregar o resultado.' }),
+      ),
     );
   }
-
-  private mensagemErro(err: HttpErrorResponse): string {
-    switch (err.status) {
-      case 409:
-        return 'Resultado disponível após o encerramento da eleição.';
-      case 404:
-        return 'Eleição não encontrada.';
-      default:
-        return 'Não foi possível carregar o resultado.';
-    }
-  }
 }
-

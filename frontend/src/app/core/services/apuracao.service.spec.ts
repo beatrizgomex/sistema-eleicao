@@ -37,22 +37,16 @@ describe('ApuracaoService', () => {
     req.flush([]);
   });
 
-  it('listarEleicoes chama GET /eleicoes', () => {
-    service.listarEleicoes().subscribe();
-
-    const req = http.expectOne((r) => r.url.endsWith('/eleicoes'));
-    expect(req.request.method).toBe('GET');
-    req.flush([]);
-  });
-
   it('propaga erro 409 para a página tratar a situação da eleição', () => {
     let status = 0;
     service.parcial(7, Cargo.SENADOR).subscribe({ error: (e) => (status = e.status) });
 
-    http.expectOne((r) => r.url.endsWith('/apuracao/parcial')).flush(
-      { message: 'A apuração parcial só fica disponível com a eleição ABERTA' },
-      { status: 409, statusText: 'Conflict' },
-    );
+    http
+      .expectOne((r) => r.url.endsWith('/apuracao/parcial'))
+      .flush(
+        { message: 'A apuração parcial só fica disponível com a eleição ABERTA' },
+        { status: 409, statusText: 'Conflict' },
+      );
     expect(status).toBe(409);
   });
 });

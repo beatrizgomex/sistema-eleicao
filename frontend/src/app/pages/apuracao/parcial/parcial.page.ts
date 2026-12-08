@@ -1,7 +1,9 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  IonBackButton,
+  IonButtons,
   IonCard,
   IonCardContent,
   IonCardHeader,
@@ -18,38 +20,56 @@ import {
   IonSelect,
   IonSelectOption,
   IonSpinner,
+  IonText,
   IonTitle,
   IonToolbar,
   RefresherCustomEvent,
 } from '@ionic/angular';
-import { BehaviorSubject, EMPTY, Observable, Subject, catchError, exhaustMap, map, of, startWith, switchMap, timer } from 'rxjs';
+import {
+  BehaviorSubject,
+  EMPTY,
+  Observable,
+  Subject,
+  catchError,
+  exhaustMap,
+  map,
+  of,
+  startWith,
+  switchMap,
+  takeWhile,
+  timer,
+} from 'rxjs';
+import { CARGO_DESCRICAO } from '../../../core/cadastro-tipos';
 import { Cargo, SituacaoEleicao } from '../../../core/enums';
-import { ApuracaoParcial, EleicaoResumo } from '../../../core/models/apuracao.model';
+import { ApuracaoParcial } from '../../../core/models/apuracao.model';
+import type { Eleicao, ErroApi } from '../../../core/models/models';
 import { ApuracaoService } from '../../../core/services/apuracao.service';
+import { EleicaoService } from '../../../core/services/eleicao.service';
 import { GraficoBarrasComponent } from '../../../shared/components/grafico-barras/grafico-barras.component';
+import { SeloSituacaoComponent } from '../../../shared/components/selo-situacao/selo-situacao.component';
 
 export const INTERVALO_POLLING_MS = 5000;
 
-export const ROTULOS_CARGO: Record<Cargo, string> = {
-  [Cargo.DEPUTADO_ESTADUAL]: 'Deputado Estadual',
-  [Cargo.DEPUTADO_FEDERAL]: 'Deputado Federal',
-  [Cargo.SENADOR]: 'Senador',
-  [Cargo.GOVERNADOR]: 'Governador',
-  [Cargo.PRESIDENTE]: 'Presidente',
-};
+/** Status em que a consulta não será bem-sucedida sem uma ação do usuário: o polling é interrompido. */
+const STATUS_DEFINITIVOS = [403, 404, 409];
 
 interface FiltroApuracao {
   eleicaoId: number;
   cargo: Cargo;
 }
 
-type ResultadoConsulta = { dados: ApuracaoParcial } | { erro: string };
+type ResultadoConsulta = { dados: ApuracaoParcial } | { erro: string; definitivo: boolean };
+
+function encerraPolling(resultado: ResultadoConsulta): boolean {
+  return 'erro' in resultado && resultado.definitivo;
+}
 
 @Component({
   selector: 'app-parcial',
   templateUrl: './parcial.page.html',
   styleUrls: ['./parcial.page.scss'],
   imports: [
+    CommonModule,
     IonContent,
     IonHeader,
     IonTitle,
@@ -63,30 +83,40 @@ type ResultadoConsulta = { dados: ApuracaoParcial } | { erro: string };
     IonSelect,
     IonSelectOption,
     IonSpinner,
+    IonText,
     IonCard,
     IonCardHeader,
     IonCardTitle,
     IonCardSubtitle,
     IonCardContent,
+    IonBackButton,
+    IonButtons,
     GraficoBarrasComponent,
+    SeloSituacaoComponent,
   ],
 })
-export class ParcialPage implements OnInit {
+export class ParcialPage {
   private readonly apuracao = inject(ApuracaoService);
+  private readonly eleicaoService = inject(EleicaoService);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Cargo vindo da rota (?cargo=...). Parâmetro temporário até existir AuthService. */
   readonly cargoRota = input<string>(undefined, { alias: 'cargo' });
 
   readonly cargos = Object.values(Cargo);
-  readonly rotulosCargo = ROTULOS_CARGO;
+  readonly cargoDescricao = CARGO_DESCRICAO;
 
-  readonly eleicoes = signal<EleicaoResumo[]>([]);
+  readonly eleicoes = signal<Eleicao[]>([]);
   readonly eleicaoId = signal<number | null>(null);
+  readonly eleicaoAtual = computed(() => this.eleicoes().find((e) => e.id === this.eleicaoId()) ?? null);
   readonly cargoSelecionado = signal<Cargo>(Cargo.PRESIDENTE);
   readonly dados = signal<ApuracaoParcial | null>(null);
   readonly erro = signal<string | null>(null);
   readonly carregando = signal(false);
+  // Fica verdadeiro depois que a lista de eleições chega, para não mostrar "nenhuma eleição" antes da hora.
+  readonly eleicoesCarregadas = signal(false);
+  // Indica se a tela ainda está atualizando sozinha. Some quando o backend recusa a consulta de vez.
+  readonly pollingAtivo = signal(false);
 
   readonly cargoFixo = computed<Cargo | null>(() => {
     const valor = this.cargoRota();
@@ -112,7 +142,12 @@ export class ParcialPage implements OnInit {
           filtro
             ? this.atualizacao$.pipe(
                 startWith(undefined),
-                switchMap(() => timer(0, INTERVALO_POLLING_MS).pipe(exhaustMap(() => this.consultar(filtro)))),
+                switchMap(() =>
+                  timer(0, INTERVALO_POLLING_MS).pipe(
+                    exhaustMap(() => this.consultar(filtro)),
+                    takeWhile((resultado) => !encerraPolling(resultado), true),
+                  ),
+                ),
               )
             : EMPTY,
         ),
@@ -121,20 +156,25 @@ export class ParcialPage implements OnInit {
       .subscribe((resultado) => this.aplicarResultado(resultado));
   }
 
-  ngOnInit(): void {
-    this.apuracao
-      .listarEleicoes()
+  ionViewWillEnter(): void {
+    this.eleicaoService
+      .listar()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (eleicoes) => {
           this.eleicoes.set(eleicoes);
+          this.eleicoesCarregadas.set(true);
+          // Escolhe a eleição aberta, se houver; senão usa a primeira da lista para mostrar o motivo do bloqueio.
           const padrao = eleicoes.find((e) => e.situacao === SituacaoEleicao.ABERTA) ?? eleicoes[0];
           if (padrao) {
             this.eleicaoId.set(padrao.id);
             this.aplicarFiltro();
           }
         },
-        error: () => this.erro.set('Não foi possível carregar as eleições.'),
+        error: (erro: ErroApi) => {
+          this.eleicoesCarregadas.set(true);
+          this.erro.set(erro.mensagem || 'Não foi possível carregar as eleições.');
+        },
       });
   }
 
@@ -163,9 +203,11 @@ export class ParcialPage implements OnInit {
     this.dados.set(null);
     this.erro.set(null);
     if (eleicaoId === null) {
+      this.pollingAtivo.set(false);
       this.filtro$.next(null);
       return;
     }
+    this.pollingAtivo.set(true);
     this.carregando.set(true);
     this.filtro$.next({ eleicaoId, cargo: this.cargoFixo() ?? this.cargoSelecionado() });
   }
@@ -173,11 +215,18 @@ export class ParcialPage implements OnInit {
   private consultar(filtro: FiltroApuracao): Observable<ResultadoConsulta> {
     return this.apuracao.parcial(filtro.eleicaoId, filtro.cargo).pipe(
       map((dados): ResultadoConsulta => ({ dados })),
-      catchError((err: HttpErrorResponse) => of<ResultadoConsulta>({ erro: this.mensagemErro(err) })),
+      catchError((erro: ErroApi) =>
+        of<ResultadoConsulta>({
+          erro: erro.mensagem || 'Não foi possível atualizar a apuração. Tentando novamente...',
+          definitivo: STATUS_DEFINITIVOS.includes(erro.status),
+        }),
+      ),
     );
   }
 
   private aplicarResultado(resultado: ResultadoConsulta): void {
+    // Quando o erro é definitivo, o polling para e o texto de atualização automática deve sumir.
+    this.pollingAtivo.set(!encerraPolling(resultado));
     this.carregando.set(false);
     if ('erro' in resultado) {
       this.erro.set(resultado.erro);
@@ -187,18 +236,5 @@ export class ParcialPage implements OnInit {
     }
     this.refresherPendente?.detail.complete();
     this.refresherPendente = null;
-  }
-
-  private mensagemErro(err: HttpErrorResponse): string {
-    switch (err.status) {
-      case 409:
-        return 'A apuração parcial só está disponível enquanto a eleição estiver aberta.';
-      case 403:
-        return 'Você não tem permissão para acompanhar a apuração deste cargo.';
-      case 404:
-        return 'Eleição não encontrada.';
-      default:
-        return 'Não foi possível atualizar a apuração. Tentando novamente...';
-    }
   }
 }

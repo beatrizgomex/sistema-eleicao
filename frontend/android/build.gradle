@@ -1,0 +1,29 @@
+// Arquivo de configuração principal do projeto Android. Aqui ficam as opções comuns a todos os módulos.
+
+buildscript {
+    
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1'
+        classpath 'com.google.gms:google-services:4.5.0'
+
+        // Não coloque aqui as dependências do aplicativo.
+        // Elas devem ficar no build.gradle de cada módulo (por exemplo, app/build.gradle).
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

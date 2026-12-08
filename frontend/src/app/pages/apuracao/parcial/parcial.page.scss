@@ -1,7 +1,24 @@
+h1 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.instrucao {
+  color: var(--ion-color-medium);
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
 .centro {
   display: flex;
   justify-content: center;
   padding: 24px;
+}
+
+.aviso {
+  padding: 16px;
+  text-align: center;
 }
 
 .zerado {
