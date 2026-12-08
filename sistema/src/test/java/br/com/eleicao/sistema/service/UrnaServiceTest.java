@@ -8,7 +8,7 @@ import br.com.eleicao.sistema.candidato.service.CandidatoService;
 import br.com.eleicao.sistema.eleicao.model.Eleicao;
 import br.com.eleicao.sistema.eleicao.service.EleicaoService;
 import br.com.eleicao.sistema.eleitor.model.Eleitor;
-import br.com.eleicao.sistema.auth.repository.UsuarioRepository;
+import br.com.eleicao.sistema.eleitor.repository.EleitorRepository;
 import br.com.eleicao.sistema.shared.enums.Cargo;
 import br.com.eleicao.sistema.shared.enums.Perfil;
 import br.com.eleicao.sistema.shared.enums.SituacaoEleicao;
@@ -63,7 +63,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class UrnaServiceTest {
 
-    @Mock UsuarioRepository usuarioRepository;
+    @Mock EleitorRepository eleitorRepository;
     @Mock CandidatoRepository candidatoRepository;
     @Mock CandidatoService candidatoService;
     @Mock EleicaoService eleicaoService;
@@ -80,7 +80,7 @@ class UrnaServiceTest {
 
     @BeforeEach
     void setUp() {
-        urnaService = new UrnaService(usuarioRepository, candidatoRepository, candidatoService,
+        urnaService = new UrnaService(eleitorRepository, candidatoRepository, candidatoService,
                 eleicaoService, votoRepository, comprovanteRepository, usuarioLogadoProvider);
         ReflectionTestUtils.setField(urnaService, "entityManager", entityManager);
     }
@@ -91,12 +91,12 @@ class UrnaServiceTest {
         when(usuarioLogado.getPerfil()).thenReturn(perfil);
     }
 
-    private void logarEleitor() {
+    private Eleitor logarEleitor() {
         logarComo(Perfil.ELEITOR);
-        Usuario eleitor = new Usuario();
-        eleitor.setId(7L);
-        eleitor.setPerfil(Perfil.ELEITOR);
-        when(usuarioRepository.findById(7L)).thenReturn(Optional.of(eleitor));
+        Eleitor eleitor = new Eleitor();
+        eleitor.setId(1L);
+        when(eleitorRepository.findByUsuarioId(7L)).thenReturn(Optional.of(eleitor));
+        return eleitor;
     }
 
     private void eleicao(SituacaoEleicao situacao) {
@@ -109,7 +109,7 @@ class UrnaServiceTest {
     private void prontoParaVotar(Cargo... cargos) {
         logarEleitor();
         eleicao(SituacaoEleicao.ABERTA);
-        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(false);
+        when(comprovanteRepository.existsByEleitorIdAndEleicaoId(1L, 1L)).thenReturn(false);
         when(candidatoRepository.findCargosEmDisputa(1L)).thenReturn(List.of(cargos));
     }
 
@@ -150,7 +150,7 @@ class UrnaServiceTest {
         assertNull(votos.get(1).getCandidato());
 
         verify(comprovanteRepository).saveAndFlush(comprovanteGravado.capture());
-        assertEquals(7L, comprovanteGravado.getValue().getUsuario().getId());
+        assertEquals(1L, comprovanteGravado.getValue().getEleitor().getId());
         assertEquals(comprovanteGravado.getValue().getCodigo(), resposta.codigo());
         assertTrue(resposta.codigo().matches("[0-9A-F]{4}(-[0-9A-F]{4}){3}"));
     }
@@ -210,7 +210,7 @@ class UrnaServiceTest {
     void votar_jaVotou() {
         logarEleitor();
         eleicao(SituacaoEleicao.ABERTA);
-        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(true);
+        when(comprovanteRepository.existsByEleitorIdAndEleicaoId(1L, 1L)).thenReturn(true);
 
         assertStatus(HttpStatus.CONFLICT, () -> urnaService.votar(cedula(new VotoRequest(GOVERNADOR, BRANCO, null))));
         verifyNoInteractions(votoRepository);
@@ -285,34 +285,8 @@ class UrnaServiceTest {
     @DisplayName("retorna 404 no comprovante de quem não votou")
     void consultarComprovante_naoVotou() {
         logarEleitor();
-        when(comprovanteRepository.findByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(Optional.empty());
+        when(comprovanteRepository.findByEleitorIdAndEleicaoId(1L, 1L)).thenReturn(Optional.empty());
 
         assertStatus(HttpStatus.NOT_FOUND, () -> urnaService.consultarComprovante(1L));
-    }
-
-    @Test
-    @DisplayName("permite que perfil CANDIDATO vote na eleição e receba comprovante")
-    void votar_comoCandidato() {
-        logarComo(Perfil.CANDIDATO);
-        Usuario usuarioCandidato = new Usuario();
-        usuarioCandidato.setId(7L);
-        usuarioCandidato.setPerfil(Perfil.CANDIDATO);
-        when(usuarioRepository.findById(7L)).thenReturn(Optional.of(usuarioCandidato));
-
-        eleicao(SituacaoEleicao.ABERTA);
-        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(false);
-        when(candidatoRepository.findCargosEmDisputa(1L)).thenReturn(List.of(GOVERNADOR));
-        Candidato proprioCandidato = candidato(GOVERNADOR, 10);
-        when(comprovanteRepository.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
-
-        ComprovanteResponse resposta = urnaService.votar(cedula(new VotoRequest(GOVERNADOR, CANDIDATO, 10)));
-
-        verify(votoRepository).saveAll(votosGravados.capture());
-        assertEquals(1, votosGravados.getValue().size());
-        assertEquals(proprioCandidato, votosGravados.getValue().get(0).getCandidato());
-
-        verify(comprovanteRepository).saveAndFlush(comprovanteGravado.capture());
-        assertEquals(usuarioCandidato, comprovanteGravado.getValue().getUsuario());
-        assertEquals(comprovanteGravado.getValue().getCodigo(), resposta.codigo());
     }
 }

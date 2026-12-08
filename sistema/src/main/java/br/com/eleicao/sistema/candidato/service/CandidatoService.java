@@ -12,9 +12,6 @@ import br.com.eleicao.sistema.candidato.repository.PartidoRepository;
 import br.com.eleicao.sistema.eleicao.model.Eleicao;
 import br.com.eleicao.sistema.shared.enums.Cargo;
 import br.com.eleicao.sistema.shared.enums.Perfil;
-import br.com.eleicao.sistema.shared.enums.SituacaoEleicao;
-import br.com.eleicao.sistema.votacao.repository.ComprovanteVotacaoRepository;
-import br.com.eleicao.sistema.votacao.repository.VotoRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
@@ -32,8 +29,6 @@ public class CandidatoService {
     private final CandidatoRepository candidatoRepository;
     private final PartidoRepository partidoRepository;
     private final UsuarioService usuarioService;
-    private final VotoRepository votoRepository;
-    private final ComprovanteVotacaoRepository comprovanteRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -80,24 +75,8 @@ public class CandidatoService {
         return toResponse(candidatoRepository.save(candidato));
     }
 
-    @Transactional
     public void excluir(Long id) {
-        Candidato candidato = buscar(id);
-
-        if (votoRepository.existsByCandidatoId(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Candidato não pode ser excluído: já recebeu votos");
-        }
-        if (candidato.getEleicao().getSituacao() == SituacaoEleicao.ABERTA) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Candidato não pode ser excluído com a eleição aberta");
-        }
-        if (comprovanteRepository.existsByUsuarioId(candidato.getUsuario().getId())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Candidato não pode ser excluído: já participou de uma votação");
-        }
-        candidatoRepository.delete(candidato);
-
+        candidatoRepository.delete(buscar(id));
     }
 
     private Candidato buscar(Long id) {
