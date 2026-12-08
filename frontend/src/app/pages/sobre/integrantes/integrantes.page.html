@@ -1,13 +1,40 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>integrantes</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="voltarPara()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Sobre</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">integrantes</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Aplicativo</ion-card-subtitle>
+      <ion-card-title>Simulação de Eleição Eletrônica</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      O Chefe da Seção cadastra a eleição, os eleitores, os candidatos e os partidos, abre e encerra a votação.
+      Eleitores e candidatos votam pelo app e todos acompanham a apuração.
+    </ion-card-content>
+  </ion-card>
+
+  <h2>Integrantes do grupo</h2>
+  <ion-list lines="full">
+    @for (nome of integrantes; track nome) {
+    <ion-item>
+      <ion-icon slot="start" [icon]="iconePessoa" color="primary" aria-hidden="true"></ion-icon>
+      <ion-label>{{ nome }}</ion-label>
+    </ion-item>
+    }
+  </ion-list>
+
+  <h2>Tecnologias</h2>
+  <ion-list lines="none">
+    @for (tecnologia of tecnologias; track tecnologia) {
+    <ion-item>
+      <ion-label class="ion-text-wrap">{{ tecnologia }}</ion-label>
+    </ion-item>
+    }
+  </ion-list>
 </ion-content>

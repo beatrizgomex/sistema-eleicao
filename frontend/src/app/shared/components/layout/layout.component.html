@@ -1,0 +1,66 @@
+<ion-menu menuId="principal" contentId="conteudo-principal" type="overlay" [disabled]="!usuario()">
+  <ion-header>
+    <ion-toolbar color="primary">
+      <ion-title>Eleição Eletrônica</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content>
+    @if (usuario(); as usuario) {
+      <div class="usuario">
+        <ion-icon [icon]="icones.usuario" color="primary" aria-hidden="true"></ion-icon>
+        <div>
+          <strong>{{ usuario.login }}</strong>
+          <ion-note>{{ nomeDoPerfil(usuario.perfil) }}{{ usuario.simulado ? ' (modo dev)' : '' }}</ion-note>
+        </div>
+      </div>
+    }
+
+    <ion-list lines="none">
+      <ion-list-header>Navegação</ion-list-header>
+      @for (item of itens(); track item.rota) {
+        <ion-menu-toggle [autoHide]="false">
+          <ion-item button [detail]="false" [class.ativo]="estaAtivo(item)" (click)="ir(item.rota)">
+            <ion-icon slot="start" [icon]="item.icone" aria-hidden="true"></ion-icon>
+            <ion-label>{{ item.titulo }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      }
+    </ion-list>
+
+    <ion-list lines="none">
+      <ion-list-header>Aplicativo</ion-list-header>
+      <ion-menu-toggle [autoHide]="false">
+        <ion-item button [detail]="false" (click)="ir('/sobre')">
+          <ion-icon slot="start" [icon]="icones.sobre" aria-hidden="true"></ion-icon>
+          <ion-label>Sobre</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
+      <ion-item button [detail]="false" (click)="sair()">
+        <ion-icon slot="start" [icon]="icones.sair" color="danger" aria-hidden="true"></ion-icon>
+        <ion-label color="danger">Sair</ion-label>
+      </ion-item>
+    </ion-list>
+  </ion-content>
+</ion-menu>
+
+<div class="ion-page" id="conteudo-principal">
+  <div class="paginas">
+    <ion-router-outlet></ion-router-outlet>
+  </div>
+
+  @if (usuario()) {
+    <ion-tab-bar [selectedTab]="abaAtiva()">
+      @for (item of abas(); track item.rota) {
+        <ion-tab-button [tab]="item.rota" (click)="ir(item.rota)">
+          <ion-icon [icon]="item.icone" aria-hidden="true"></ion-icon>
+          <ion-label>{{ item.titulo }}</ion-label>
+        </ion-tab-button>
+      }
+      <ion-tab-button tab="menu" (click)="abrirMenu()">
+        <ion-icon [icon]="icones.menu" aria-hidden="true"></ion-icon>
+        <ion-label>Menu</ion-label>
+      </ion-tab-button>
+    </ion-tab-bar>
+  }
+</div>

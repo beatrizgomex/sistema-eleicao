@@ -1,13 +1,100 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>login</ion-title>
+  <ion-toolbar color="primary">
+    <ion-title>Eleição Eletrônica</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">login</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="login">
+    <div class="marca">
+      <ion-icon [icon]="icones.marca" color="primary" aria-hidden="true"></ion-icon>
+      <h1>Entrar</h1>
+      <p>Use o login e a senha cadastrados pelo Chefe da Seção.</p>
+    </div>
+
+    @if (voltarPara()) {
+    <p class="aviso">
+      <ion-icon [icon]="icones.info" aria-hidden="true"></ion-icon>
+      Entre para continuar de onde você parou.
+    </p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+      <ion-input
+        label="Login"
+        labelPlacement="stacked"
+        fill="outline"
+        formControlName="login"
+        autocomplete="username"
+        autocapitalize="off"
+        [clearInput]="true"
+        errorText="Informe o seu login."
+        [class.ion-invalid]="campoInvalido('login')"
+        [class.ion-touched]="campoInvalido('login')"
+      ></ion-input>
+
+      <ion-input
+        label="Senha"
+        labelPlacement="stacked"
+        fill="outline"
+        type="password"
+        formControlName="senha"
+        autocomplete="current-password"
+        errorText="Informe a sua senha."
+        [class.ion-invalid]="campoInvalido('senha')"
+        [class.ion-touched]="campoInvalido('senha')"
+        (keyup.enter)="entrar()"
+      >
+        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+      </ion-input>
+
+      @if (erro()) {
+      <div class="erro" role="alert">
+        <ion-icon [icon]="icones.erro" aria-hidden="true"></ion-icon>
+        <span>{{ erro() }}</span>
+      </div>
+      }
+
+      <ion-button type="submit" expand="block" size="large" [disabled]="carregando()">
+        @if (carregando()) {
+        <ion-spinner name="crescent" slot="start"></ion-spinner>
+        } {{ carregando() ? 'Entrando...' : 'Entrar' }}
+      </ion-button>
+    </form>
+
+    <ion-button fill="clear" expand="block" (click)="irParaSobre()">Sobre o aplicativo</ion-button>
+
+    @if (modoDev) {
+    <details class="modo-dev">
+      <summary>Modo de desenvolvimento: entrar sem login</summary>
+      <p>
+        Só aparece em desenvolvimento (<code>npm start</code>). O app manda <code>X-Usuario-Id</code> e
+        <code>X-Perfil</code> em cada requisição, então rode o back com o perfil <code>dev</code> e use o id de um
+        usuário desse perfil.
+      </p>
+
+      <ion-segment [value]="perfilDev()" (ionChange)="aoEscolherPerfilDev($event)">
+        @for (perfil of perfis; track perfil) {
+        <ion-segment-button [value]="perfil">
+          <ion-label>{{ nomeCurto(perfil) }}</ion-label>
+        </ion-segment-button>
+        }
+      </ion-segment>
+
+      <ion-input
+        label="Id do usuário"
+        labelPlacement="stacked"
+        fill="outline"
+        type="number"
+        inputmode="numeric"
+        [value]="usuarioIdDev()"
+        (ionInput)="aoDigitarIdDev($event)"
+      ></ion-input>
+
+      <ion-button expand="block" fill="outline" (click)="entrarModoDev()">
+        Entrar como {{ nomeDoPerfil(perfilDev()) }}
+      </ion-button>
+    </details>
+    }
+  </div>
 </ion-content>

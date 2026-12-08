@@ -1,0 +1,32 @@
+:host {
+  // O layout não cria caixa própria: menu e páginas ficam direto dentro do ion-app.
+  display: contents;
+}
+
+.paginas {
+  position: relative;
+  flex: 1;
+  contain: layout size style;
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ion-color-step-150, #e0e0e0);
+
+  ion-icon {
+    font-size: 44px;
+  }
+
+  strong,
+  ion-note {
+    display: block;
+  }
+}
+
+ion-item.ativo {
+  --color: var(--ion-color-primary);
+  font-weight: 600;
+}
