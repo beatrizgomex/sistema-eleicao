@@ -1,4 +1,5 @@
+// Base (usada se nenhum fileReplacements do angular.json for aplicado).
 export const environment = {
-  production: true,
-  apiUrl: 'http://192.168.0.x:8080' // troque pelo IP da máquina que roda o back
+  production: false,
+  apiUrl: 'http://localhost:8080',
 };

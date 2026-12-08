@@ -1,0 +1,11 @@
+<ion-card button [class.selecionado]="selecionado()" (click)="escolher.emit()">
+  <ion-card-content>
+    <span class="numero">{{ numero() }}</span>
+    <div>
+      <div class="nome">{{ nome() }}</div>
+      @if (partido()) {
+        <div class="partido">{{ partido() }}</div>
+      }
+    </div>
+  </ion-card-content>
+</ion-card>

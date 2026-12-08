@@ -1,13 +1,117 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>eleicao</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/chefe/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Eleições</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">eleicao</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <h1>Gerenciamento de eleições</h1>
+
+  <p class="instrucao">Consulte as eleições cadastradas e acompanhe suas situações.</p>
+
+  @if (exibirFormulario()) {
+  <app-formulario-eleicao
+    [eleicao]="eleicaoSelecionada()"
+    (salvo)="aoSalvar()"
+    (cancelado)="fecharFormulario()"
+  ></app-formulario-eleicao>
+  } @else {
+  <ion-button expand="block" [disabled]="processando() !== null || carregando()" (click)="abrirFormulario()">
+    Nova eleição
+  </ion-button>
+
+  @if (carregando()) {
+  <div class="centro">
+    <ion-spinner></ion-spinner>
+  </div>
+  } @else if (erro()) {
+  <ion-card>
+    <ion-card-content>
+      <p>{{ erro() }}</p>
+
+      <ion-button expand="block" (click)="carregar()"> Tentar novamente </ion-button>
+    </ion-card-content>
+  </ion-card>
+  } @else if (eleicoes().length === 0) {
+  <p class="aviso">Nenhuma eleição cadastrada.</p>
+  } @else {
+  <p class="aviso">Total de eleições: {{ eleicoes().length }}</p>
+
+  @for (eleicao of eleicoes(); track eleicao.id) {
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title> Eleição #{{ eleicao.id }} </ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <p>
+        <strong>Data:</strong>
+        {{ eleicao.data | date:'dd/MM/yyyy' }}
+      </p>
+
+      <p>
+        <strong>Turno:</strong>
+        {{ eleicao.turno === 'PRIMEIRO' ? '1º turno' : '2º turno' }}
+      </p>
+
+      <p>
+        <strong>Abertura:</strong>
+        {{ eleicao.horaAbertura.slice(0, 5) }}
+      </p>
+
+      <p>
+        <strong>Encerramento:</strong>
+        {{ eleicao.horaEncerramento.slice(0, 5) }}
+      </p>
+
+      <p>
+        <strong>Situação:</strong>
+        <app-selo-situacao [situacao]="eleicao.situacao"></app-selo-situacao>
+      </p>
+
+      <ion-button
+        expand="block"
+        fill="outline"
+        [disabled]="
+                eleicao.situacao !== SituacaoEleicao.AGENDADA ||
+                processando() !== null
+              "
+        (click)="editarEleicao(eleicao)"
+      >
+        Editar eleição
+      </ion-button>
+
+      <ion-button
+        expand="block"
+        color="success"
+        [disabled]="
+                eleicao.situacao !== SituacaoEleicao.AGENDADA ||
+                processando() !== null
+              "
+        (click)="confirmarAbertura(eleicao)"
+      >
+        @if ( processando() === eleicao.id && acaoAtual() === 'abrir' ) {
+        <ion-spinner name="crescent"></ion-spinner>
+        } @else { Abrir eleição }
+      </ion-button>
+
+      <ion-button
+        expand="block"
+        color="danger"
+        [disabled]="
+                eleicao.situacao !== SituacaoEleicao.ABERTA ||
+                processando() !== null
+              "
+        (click)="confirmarEncerramento(eleicao)"
+      >
+        @if ( processando() === eleicao.id && acaoAtual() === 'encerrar' ) {
+        <ion-spinner name="crescent"></ion-spinner>
+        } @else { Encerrar eleição }
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+  } } }
 </ion-content>

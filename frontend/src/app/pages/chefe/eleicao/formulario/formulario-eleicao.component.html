@@ -1,0 +1,88 @@
+<ion-card>
+  <ion-card-header>
+    <ion-card-title>
+      @if (eleicao()) {
+        Editar eleição #{{ eleicao()?.id }}
+      } @else {
+        Cadastrar eleição
+      }
+    </ion-card-title>
+  </ion-card-header>
+
+  <ion-card-content>
+    <form (ngSubmit)="salvar()">
+      <p class="instrucao">
+        @if (eleicao()) {
+          Altere os dados da eleição.
+        } @else {
+          Preencha os dados da nova eleição.
+        }
+      </p>
+
+      <ion-input
+        label="Data da eleição"
+        labelPlacement="stacked"
+        fill="outline"
+        type="date"
+        name="data"
+        [(ngModel)]="dados.data"
+        [disabled]="salvando()"
+        required
+      ></ion-input>
+
+      <ion-select
+        label="Turno"
+        labelPlacement="stacked"
+        fill="outline"
+        name="turno"
+        [(ngModel)]="dados.turno"
+        [disabled]="salvando()"
+        required
+      >
+        <ion-select-option [value]="Turno.PRIMEIRO"> 1º turno </ion-select-option>
+
+        <ion-select-option [value]="Turno.SEGUNDO"> 2º turno </ion-select-option>
+      </ion-select>
+
+      <ion-input
+        label="Horário de abertura"
+        labelPlacement="stacked"
+        fill="outline"
+        type="time"
+        name="horaAbertura"
+        [(ngModel)]="dados.horaAbertura"
+        [disabled]="salvando()"
+        required
+      ></ion-input>
+
+      <ion-input
+        label="Horário de encerramento"
+        labelPlacement="stacked"
+        fill="outline"
+        type="time"
+        name="horaEncerramento"
+        [(ngModel)]="dados.horaEncerramento"
+        [disabled]="salvando()"
+        required
+      ></ion-input>
+
+      @if (erro()) {
+        <p class="erro">{{ erro() }}</p>
+      }
+
+      <ion-button expand="block" type="submit" [disabled]="salvando()">
+        @if (salvando()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else if (eleicao()) {
+          Salvar alterações
+        } @else {
+          Cadastrar eleição
+        }
+      </ion-button>
+
+      <ion-button expand="block" fill="outline" type="button" [disabled]="salvando()" (click)="cancelar()">
+        Cancelar
+      </ion-button>
+    </form>
+  </ion-card-content>
+</ion-card>

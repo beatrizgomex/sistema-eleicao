@@ -1,0 +1,17 @@
+.centro {
+  display: flex;
+  justify-content: center;
+  padding-top: 48px;
+}
+
+.instrucao,
+.aviso {
+  color: var(--ion-color-medium);
+}
+
+ion-note {
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

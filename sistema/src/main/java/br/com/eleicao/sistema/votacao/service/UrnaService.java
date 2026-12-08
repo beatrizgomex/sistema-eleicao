@@ -1,6 +1,7 @@
 package br.com.eleicao.sistema.votacao.service;
 
 import br.com.eleicao.sistema.auth.service.UsuarioLogado;
+import br.com.eleicao.sistema.candidato.model.Candidato;
 import br.com.eleicao.sistema.candidato.repository.CandidatoRepository;
 import br.com.eleicao.sistema.candidato.service.CandidatoService;
 import br.com.eleicao.sistema.eleicao.model.Eleicao;
@@ -14,6 +15,7 @@ import br.com.eleicao.sistema.shared.enums.TipoVoto;
 import br.com.eleicao.sistema.votacao.dto.CargoNaCedulaResponse;
 import br.com.eleicao.sistema.votacao.dto.CedulaRequest;
 import br.com.eleicao.sistema.votacao.dto.ComprovanteResponse;
+import br.com.eleicao.sistema.votacao.dto.EscolhaResponse;
 import br.com.eleicao.sistema.votacao.dto.VotoRequest;
 import br.com.eleicao.sistema.votacao.model.ComprovanteVotacao;
 import br.com.eleicao.sistema.votacao.model.Voto;
@@ -75,7 +77,7 @@ public class UrnaService {
         if (eleicao.getSituacao() != SituacaoEleicao.ABERTA) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A eleição não está aberta para votação");
         }
-        if (comprovanteRepository.existsByEleitorIdAndEleicaoId(eleitor.getId(), eleicao.getId())) {
+        if (comprovanteRepository.existsByUsuarioIdAndEleicaoId(votante.getId(), eleicao.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Eleitor já votou nesta eleição");
         }
 
@@ -93,6 +95,33 @@ public class UrnaService {
         }
         votoRepository.saveAll(votos);
         return toResponse(comprovante);
+    }
+
+    public List<EscolhaResponse> previa(CedulaRequest cedula) {
+        Usuario votante = votanteLogado();
+        Eleicao eleicao = entityManager.find(Eleicao.class, cedula.eleicaoId());
+        conferirSePodeVotar(votante, eleicao);
+        return montarVotos(eleicao, cedula.votos()).stream().map(this::toEscolha).toList();
+    }
+
+    private void conferirSePodeVotar(Usuario votante, Eleicao eleicao) {
+        if (eleicao == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Eleição não encontrada");
+        }
+        if (eleicao.getSituacao() != SituacaoEleicao.ABERTA) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A eleição não está aberta para votação");
+        }
+        if (comprovanteRepository.existsByUsuarioIdAndEleicaoId(votante.getId(), eleicao.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Eleitor já votou nesta eleição");
+        }
+    }
+
+    private EscolhaResponse toEscolha(Voto voto) {
+        Candidato candidato = voto.getCandidato();
+        return new EscolhaResponse(voto.getCargo(), voto.getCargo().getDescricao(), voto.getTipo(),
+                candidato == null ? null : candidato.getNumero(),
+                candidato == null ? null : candidato.getNome(),
+                candidato == null ? null : candidato.getPartido().getSigla());
     }
 
     public ComprovanteResponse consultarComprovante(Long eleicaoId) {

@@ -1,0 +1,57 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/chefe/administracao/alterar"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ info().plural }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="atualizar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (carregando() && itens().length === 0) {
+    <div class="centro"><ion-spinner></ion-spinner></div>
+  } @else if (erro()) {
+    <ion-card>
+      <ion-card-content>
+        <p>{{ erro() }}</p>
+        <ion-button expand="block" (click)="carregar()">Tentar de novo</ion-button>
+      </ion-card-content>
+    </ion-card>
+  } @else if (itens().length === 0) {
+    <p class="aviso">Ainda não tem {{ info().plural.toLowerCase() }} cadastrados.</p>
+    <ion-button expand="block" (click)="irCadastrar()">Cadastrar {{ info().singular.toLowerCase() }}</ion-button>
+  } @else {
+    <p class="instrucao">Toque em um item para ver os dados, alterar ou excluir.</p>
+
+    <ion-searchbar placeholder="Buscar por nome" [value]="busca()" (ionInput)="aoDigitar($event)"></ion-searchbar>
+    @if (tipoAtual() === 'candidato') {
+      <app-seletor-cargo
+        label="Filtrar por cargo"
+        [comTodos]="true"
+        [ngModel]="filtroCargo()"
+        (ngModelChange)="filtroCargo.set($event)"
+      />
+    }
+
+    @if (filtrados().length === 0) {
+      <p class="aviso">Nada encontrado. Tente outro nome ou limpe os filtros.</p>
+      <ion-button expand="block" fill="outline" (click)="limparFiltros()">Limpar filtros</ion-button>
+    } @else {
+      <p class="aviso contagem">Mostrando {{ filtrados().length }} de {{ itens().length }}</p>
+      <ion-list>
+        @for (item of filtrados(); track item.id) {
+          <ion-item button detail (click)="abrir(item)">
+            <ion-label>
+              <h2>{{ item.titulo }}</h2>
+              <p>{{ item.detalhe }}</p>
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    }
+  }
+</ion-content>

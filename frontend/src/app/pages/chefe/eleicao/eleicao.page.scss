@@ -1,0 +1,39 @@
+h1 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.instrucao {
+  color: var(--ion-color-medium);
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.centro {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.aviso {
+  color: var(--ion-color-medium);
+  margin: 16px 0;
+}
+
+ion-card {
+  margin: 12px 0;
+}
+
+ion-card-title {
+  font-size: 20px;
+}
+
+ion-card-content p {
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+ion-card-content ion-button {
+  margin-top: 16px;
+}

@@ -1,69 +1,79 @@
 import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
+  // Enquanto o login (Pessoa 1) não existe, abre direto na home do chefe.
+  { path: '', redirectTo: 'chefe/home', pathMatch: 'full' },
+
+  { path: 'login', loadComponent: () => import('./pages/auth/login/login.page').then((m) => m.LoginPage) },
+
+  // ----- Chefe -----
+  { path: 'chefe/home', loadComponent: () => import('./pages/chefe/home/home.page').then((m) => m.HomePage) },
+  { path: 'chefe/eleicao', loadComponent: () => import('./pages/chefe/eleicao/eleicao.page').then((m) => m.EleicaoPage) },
+
+  // Administração (Pessoa 3): cadastrar / alterar eleitores, candidatos e partidos
   {
-    path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
+    path: 'chefe/administracao',
+    loadComponent: () =>
+      import('./pages/chefe/administracao/administracao.page').then((m) => m.AdministracaoPage),
   },
   {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full',
+    path: 'chefe/administracao/cadastrar',
+    data: { modo: 'cadastrar' },
+    loadComponent: () =>
+      import('./pages/chefe/administracao/escolher-tipo/escolher-tipo.page').then((m) => m.EscolherTipoPage),
   },
   {
-    path: 'login',
-    loadComponent: () => import('./pages/auth/login/login.page').then((m) => m.LoginPage),
+    path: 'chefe/administracao/cadastrar/:tipo',
+    loadComponent: () =>
+      import('./pages/chefe/administracao/formulario/formulario.page').then((m) => m.FormularioPage),
   },
   {
-    path: 'home',
-    loadComponent: () => import('./pages/chefe/home/home.page').then((m) => m.HomePage),
+    path: 'chefe/administracao/alterar',
+    data: { modo: 'alterar' },
+    loadComponent: () =>
+      import('./pages/chefe/administracao/escolher-tipo/escolher-tipo.page').then((m) => m.EscolherTipoPage),
   },
   {
-    path: 'eleicao',
-    loadComponent: () => import('./pages/chefe/eleicao/eleicao.page').then((m) => m.EleicaoPage),
+    path: 'chefe/administracao/alterar/:tipo',
+    loadComponent: () => import('./pages/chefe/administracao/lista/lista.page').then((m) => m.ListaPage),
   },
   {
-    path: 'eleitores',
-    loadComponent: () => import('./pages/chefe/eleitores/eleitores.page').then((m) => m.EleitoresPage),
+    path: 'chefe/administracao/alterar/:tipo/:id',
+    loadComponent: () =>
+      import('./pages/chefe/administracao/formulario/formulario.page').then((m) => m.FormularioPage),
   },
   {
-    path: 'candidatos',
-    loadComponent: () => import('./pages/chefe/candidatos/candidatos.page').then((m) => m.CandidatosPage),
-  },
-  {
-    path: 'partidos',
-    loadComponent: () => import('./pages/chefe/partidos/partidos.page').then((m) => m.PartidosPage),
-  },
-  {
-    path: 'home',
+    path: 'eleitor/home',
     loadComponent: () => import('./pages/eleitor/home/home.page').then((m) => m.HomePage),
   },
   {
-    path: 'votacao',
+    path: 'eleitor/votacao',
     loadComponent: () => import('./pages/eleitor/votacao/votacao.page').then((m) => m.VotacaoPage),
   },
   {
-    path: 'previa',
+    path: 'eleitor/previa',
     loadComponent: () => import('./pages/eleitor/previa/previa.page').then((m) => m.PreviaPage),
   },
+
+  // ----- Eleitor -----
+  { path: 'eleitor/home', loadComponent: () => import('./pages/eleitor/home/home.page').then((m) => m.HomePage) },
+  { path: 'eleitor/votacao', loadComponent: () => import('./pages/eleitor/votacao/votacao.page').then((m) => m.VotacaoPage) },
+  { path: 'eleitor/previa', loadComponent: () => import('./pages/eleitor/previa/previa.page').then((m) => m.PreviaPage) },
   {
-    path: 'comprovante',
+    path: 'eleitor/comprovante',
     loadComponent: () => import('./pages/eleitor/comprovante/comprovante.page').then((m) => m.ComprovantePage),
   },
+
+  // ----- Candidato -----
+  { path: 'candidato/home', loadComponent: () => import('./pages/candidato/home/home.page').then((m) => m.HomePage) },
+
+  // ----- Apuração -----
+  { path: 'apuracao/parcial', loadComponent: () => import('./pages/apuracao/parcial/parcial.page').then((m) => m.ParcialPage) },
   {
-    path: 'home',
-    loadComponent: () => import('./pages/candidato/home/home.page').then((m) => m.HomePage),
-  },
-  {
-    path: 'parcial',
-    loadComponent: () => import('./pages/apuracao/parcial/parcial.page').then((m) => m.ParcialPage),
-  },
-  {
-    path: 'resultado',
+    path: 'apuracao/resultado',
     loadComponent: () => import('./pages/apuracao/resultado/resultado.page').then((m) => m.ResultadoPage),
   },
-  {
-    path: 'integrantes',
-    loadComponent: () => import('./pages/sobre/integrantes/integrantes.page').then((m) => m.IntegrantesPage),
-  },
+
+  // ----- Sobre -----
+  { path: 'sobre', loadComponent: () => import('./pages/sobre/integrantes/integrantes.page').then((m) => m.IntegrantesPage) },
 ];

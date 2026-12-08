@@ -1,0 +1,32 @@
+ion-card {
+  margin: 16px 0;
+}
+
+ion-card-title {
+  font-size: 22px;
+}
+
+.instrucao {
+  color: var(--ion-color-medium);
+  margin-bottom: 20px;
+}
+
+ion-input,
+ion-select {
+  margin-bottom: 16px;
+}
+
+ion-button {
+  margin-top: 12px;
+}
+
+.erro {
+  color: var(--ion-color-danger);
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+ion-spinner {
+  width: 22px;
+  height: 22px;
+}

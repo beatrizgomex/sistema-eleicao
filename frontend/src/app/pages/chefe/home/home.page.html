@@ -1,13 +1,34 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>home</ion-title>
+    <ion-title>Início</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="outline" (click)="ir('/chefe/administracao')">Administração</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">home</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <h1>Olá, chefe da seção.</h1>
+  <p class="instrucao">O que você precisa fazer hoje?</p>
+
+  <ion-card button (click)="ir('/chefe/administracao/cadastrar')">
+    <ion-card-header>
+      <ion-card-title>Chegou gente nova?</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>Cadastre eleitores, candidatos e partidos.</ion-card-content>
+  </ion-card>
+
+  <ion-card button (click)="ir('/chefe/administracao/alterar')">
+    <ion-card-header>
+      <ion-card-title>Algum dado está errado?</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>Corrija ou exclua um cadastro que já existe.</ion-card-content>
+  </ion-card>
+
+  <ion-card button (click)="ir('/chefe/eleicao')">
+    <ion-card-header>
+      <ion-card-title>Como está a eleição?</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>Veja a situação, abra ou encerre a votação.</ion-card-content>
+  </ion-card>
 </ion-content>

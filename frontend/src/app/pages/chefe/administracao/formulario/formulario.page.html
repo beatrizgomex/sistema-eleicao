@@ -1,0 +1,126 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button
+        [defaultHref]="editando() ? '/chefe/administracao/alterar/' + tipo() : '/chefe/administracao/cadastrar'"
+      ></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ titulo() }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  @if (carregando()) {
+    <div class="centro"><ion-spinner></ion-spinner></div>
+  } @else if (faltaDependencia()) {
+    <p class="aviso">{{ faltaDependencia() }}</p>
+    @if (faltaDependencia().includes('partido')) {
+      <ion-button expand="block" (click)="irParaPartidos()">Cadastrar partido</ion-button>
+    }
+  } @else {
+    @if (editando() && tipoAtual() === 'candidato') {
+      <p class="instrucao">
+        {{ pergunta() }} Número, cargo e eleição não podem ser mudados. Se estiverem errados, exclua o candidato e
+        cadastre de novo.
+      </p>
+    } @else if (!editando() && tipoAtual() !== 'partido') {
+      <p class="instrucao">{{ pergunta() }} O login e a senha serão usados para entrar no app.</p>
+    } @else {
+      <p class="instrucao">{{ pergunta() }}</p>
+    }
+
+    @if (mostra('nome')) {
+      <app-form-campo label="Nome" [control]="form.controls.nome" autocomplete="name" />
+    }
+    @if (mostra('sigla')) {
+      <app-form-campo label="Sigla" [control]="form.controls.sigla" dica="Exemplo: ABC" />
+    }
+    @if (mostra('documento')) {
+      <app-form-campo
+        label="Documento"
+        [control]="form.controls.documento"
+        dica="Precisa ser diferente do de outro eleitor."
+      />
+    }
+    @if (mostra('numero')) {
+      <app-form-campo
+        label="Número do candidato"
+        type="number"
+        inputmode="numeric"
+        [control]="form.controls.numero"
+        [dica]="editando() ? '' : 'Não pode repetir no mesmo cargo e eleição.'"
+      />
+    }
+    @if (mostra('cargo')) {
+      <app-seletor-cargo
+        label="Cargo"
+        [formControl]="form.controls.cargo"
+        [erro]="form.controls.cargo.touched && form.controls.cargo.invalid ? 'Escolha um cargo.' : ''"
+      />
+    }
+    @if (mostra('partidoId')) {
+      <ion-select
+        label="Partido"
+        labelPlacement="stacked"
+        fill="outline"
+        placeholder="Escolha um partido"
+        [formControl]="form.controls.partidoId"
+        errorText="Escolha um partido."
+        [class.ion-invalid]="form.controls.partidoId.touched && form.controls.partidoId.invalid"
+        [class.ion-touched]="form.controls.partidoId.touched && form.controls.partidoId.invalid"
+      >
+        @for (p of partidosOpcoes(); track p.id) {
+          <ion-select-option [value]="p.id">{{ p.sigla }}, {{ p.nome }}</ion-select-option>
+        }
+      </ion-select>
+    }
+    @if (mostra('eleicaoId')) {
+      <ion-select
+        label="Eleição"
+        labelPlacement="stacked"
+        fill="outline"
+        placeholder="Escolha uma eleição"
+        [formControl]="form.controls.eleicaoId"
+        errorText="Escolha uma eleição."
+        [class.ion-invalid]="form.controls.eleicaoId.touched && form.controls.eleicaoId.invalid"
+        [class.ion-touched]="form.controls.eleicaoId.touched && form.controls.eleicaoId.invalid"
+      >
+        @for (e of eleicoesOpcoes(); track e.id) {
+          <ion-select-option [value]="e.id">{{ rotuloEleicao(e) }}</ion-select-option>
+        }
+      </ion-select>
+    }
+    @if (mostra('login')) {
+      <app-form-campo label="Login" [control]="form.controls.login" autocomplete="username" />
+    }
+    @if (mostra('senha')) {
+      <app-form-campo label="Senha" type="password" [control]="form.controls.senha" autocomplete="new-password" />
+    }
+  }
+</ion-content>
+
+@if (!carregando() && !faltaDependencia()) {
+  <ion-footer>
+    <ion-toolbar>
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
+      }
+      <div class="acoes" [class.dupla]="editando()">
+        @if (editando()) {
+          <ion-button color="danger" fill="outline" [disabled]="salvando()" (click)="confirmarExclusao()">
+            Excluir
+          </ion-button>
+        }
+        <ion-button [disabled]="salvando()" (click)="salvar()">
+          @if (salvando()) {
+            <ion-spinner name="dots"></ion-spinner>
+          } @else if (editando()) {
+            Salvar alterações
+          } @else {
+            Cadastrar {{ info().singular.toLowerCase() }}
+          }
+        </ion-button>
+      </div>
+    </ion-toolbar>
+  </ion-footer>
+}

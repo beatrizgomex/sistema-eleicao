@@ -3,6 +3,7 @@ package br.com.eleicao.sistema.service;
 import br.com.eleicao.sistema.auth.model.Usuario;
 import br.com.eleicao.sistema.auth.service.UsuarioLogado;
 import br.com.eleicao.sistema.candidato.model.Candidato;
+import br.com.eleicao.sistema.candidato.model.Partido;
 import br.com.eleicao.sistema.candidato.repository.CandidatoRepository;
 import br.com.eleicao.sistema.candidato.service.CandidatoService;
 import br.com.eleicao.sistema.eleicao.model.Eleicao;
@@ -15,6 +16,7 @@ import br.com.eleicao.sistema.shared.enums.SituacaoEleicao;
 import br.com.eleicao.sistema.shared.enums.TipoVoto;
 import br.com.eleicao.sistema.votacao.dto.CedulaRequest;
 import br.com.eleicao.sistema.votacao.dto.ComprovanteResponse;
+import br.com.eleicao.sistema.votacao.dto.EscolhaResponse;
 import br.com.eleicao.sistema.votacao.dto.VotoRequest;
 import br.com.eleicao.sistema.votacao.model.ComprovanteVotacao;
 import br.com.eleicao.sistema.votacao.model.Voto;
@@ -288,5 +290,31 @@ class UrnaServiceTest {
         when(comprovanteRepository.findByEleitorIdAndEleicaoId(1L, 1L)).thenReturn(Optional.empty());
 
         assertStatus(HttpStatus.NOT_FOUND, () -> urnaService.consultarComprovante(1L));
+    }
+
+    @Test
+    @DisplayName("permite que perfil CANDIDATO vote na eleição e receba comprovante")
+    void votar_comoCandidato() {
+        logarComo(Perfil.CANDIDATO);
+        Usuario usuarioCandidato = new Usuario();
+        usuarioCandidato.setId(7L);
+        usuarioCandidato.setPerfil(Perfil.CANDIDATO);
+        when(usuarioRepository.findById(7L)).thenReturn(Optional.of(usuarioCandidato));
+
+        eleicao(SituacaoEleicao.ABERTA);
+        when(comprovanteRepository.existsByUsuarioIdAndEleicaoId(7L, 1L)).thenReturn(false);
+        when(candidatoRepository.findCargosEmDisputa(1L)).thenReturn(List.of(GOVERNADOR));
+        Candidato proprioCandidato = candidato(GOVERNADOR, 10);
+        when(comprovanteRepository.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
+
+        ComprovanteResponse resposta = urnaService.votar(cedula(new VotoRequest(GOVERNADOR, CANDIDATO, 10)));
+
+        verify(votoRepository).saveAll(votosGravados.capture());
+        assertEquals(1, votosGravados.getValue().size());
+        assertEquals(proprioCandidato, votosGravados.getValue().get(0).getCandidato());
+
+        verify(comprovanteRepository).saveAndFlush(comprovanteGravado.capture());
+        assertEquals(usuarioCandidato, comprovanteGravado.getValue().getUsuario());
+        assertEquals(comprovanteGravado.getValue().getCodigo(), resposta.codigo());
     }
 }
