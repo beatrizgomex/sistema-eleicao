@@ -19,9 +19,12 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { Observable, map } from 'rxjs';
-import { CARGO_DESCRICAO, TIPOS, TipoCadastro, tipoValido } from '../../../../core/cadastro-tipos';
-import { Candidato, Eleitor, ErroApi, Partido } from '../../../../core/models/models';
+import type { Observable } from 'rxjs';
+import { map } from 'rxjs';
+
+import type { TipoCadastro } from '../../../../core/cadastro-tipos';
+import { CARGO_DESCRICAO, TIPOS, tipoValido } from '../../../../core/cadastro-tipos';
+import type { Candidato, Eleitor, ErroApi, Partido } from '../../../../core/models/models';
 import { CandidatoService } from '../../../../core/services/candidato.service';
 import { EleitorService } from '../../../../core/services/eleitor.service';
 import { PartidoService } from '../../../../core/services/partido.service';
@@ -34,7 +37,11 @@ interface ItemLista {
   cargo?: string;
 }
 
-const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const semAcento = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 @Component({
   selector: 'app-lista',
@@ -84,14 +91,13 @@ export class ListaPage {
     const termo = semAcento(this.busca().trim());
     const cargo = this.filtroCargo();
     return this.itens().filter(
-      (i) =>
-        (!cargo || i.cargo === cargo) && (!termo || semAcento(`${i.titulo} ${i.detalhe}`).includes(termo)),
+      (i) => (!cargo || i.cargo === cargo) && (!termo || semAcento(`${i.titulo} ${i.detalhe}`).includes(termo)),
     );
   });
   temFiltro = computed(() => !!this.busca().trim() || !!this.filtroCargo());
 
   /** Roda toda vez que a tela aparece, então a lista volta atualizada depois de editar/excluir. */
-  ionViewWillEnter() {
+  ionViewWillEnter(): void {
     if (!this.tipoAtual()) {
       this.router.navigateByUrl('/chefe/administracao/alterar');
       return;
@@ -99,7 +105,7 @@ export class ListaPage {
     this.carregar();
   }
 
-  carregar(aoTerminar?: () => void) {
+  carregar(aoTerminar?: () => void): void {
     this.carregando.set(true);
     this.erro.set('');
     this.requisicao().subscribe({
@@ -116,24 +122,24 @@ export class ListaPage {
     });
   }
 
-  atualizar(evento: CustomEvent) {
+  atualizar(evento: CustomEvent): void {
     this.carregar(() => (evento.target as HTMLIonRefresherElement).complete());
   }
 
-  aoDigitar(evento: Event) {
+  aoDigitar(evento: Event): void {
     this.busca.set(((evento as CustomEvent).detail.value ?? '') as string);
   }
 
-  limparFiltros() {
+  limparFiltros(): void {
     this.busca.set('');
     this.filtroCargo.set('');
   }
 
-  abrir(item: ItemLista) {
+  abrir(item: ItemLista): void {
     this.router.navigateByUrl(`/chefe/administracao/alterar/${this.tipoAtual()}/${item.id}`);
   }
 
-  irCadastrar() {
+  irCadastrar(): void {
     this.router.navigateByUrl(`/chefe/administracao/cadastrar/${this.tipoAtual()}`);
   }
 
@@ -142,7 +148,9 @@ export class ListaPage {
       case 'eleitor':
         return this.eleitores
           .listar()
-          .pipe(map((l: Eleitor[]) => l.map((e) => ({ id: e.id, titulo: e.nome, detalhe: `Documento ${e.documento}` }))));
+          .pipe(
+            map((l: Eleitor[]) => l.map((e) => ({ id: e.id, titulo: e.nome, detalhe: `Documento ${e.documento}` }))),
+          );
       case 'partido':
         return this.partidos
           .listar()

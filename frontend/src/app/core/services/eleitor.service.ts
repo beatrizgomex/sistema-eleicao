@@ -1,24 +1,27 @@
 import { Injectable, inject } from '@angular/core';
+import type { Observable } from 'rxjs';
+
+import type { Eleitor, EleitorRequest, EleitorUpdateRequest } from '../models/models';
+
 import { ApiService } from './api.service';
-import { Eleitor, EleitorRequest, EleitorUpdateRequest } from '../models/models';
 
 @Injectable({ providedIn: 'root' })
 export class EleitorService {
   private api = inject(ApiService);
 
-  listar() {
+  listar(): Observable<Eleitor[]> {
     return this.api.get<Eleitor[]>('/eleitores');
   }
-  buscar(id: number) {
+  buscar(id: number): Observable<Eleitor> {
     return this.api.get<Eleitor>(`/eleitores/${id}`);
   }
-  cadastrar(dados: EleitorRequest) {
+  cadastrar(dados: EleitorRequest): Observable<Eleitor> {
     return this.api.post<Eleitor>('/eleitores', dados);
   }
-  atualizar(id: number, dados: EleitorUpdateRequest) {
+  atualizar(id: number, dados: EleitorUpdateRequest): Observable<Eleitor> {
     return this.api.put<Eleitor>(`/eleitores/${id}`, dados);
   }
-  excluir(id: number) {
+  excluir(id: number): Observable<void> {
     return this.api.delete(`/eleitores/${id}`);
   }
 }

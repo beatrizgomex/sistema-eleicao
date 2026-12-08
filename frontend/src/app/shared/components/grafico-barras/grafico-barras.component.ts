@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { CandidatoVotos } from '../../../core/models/apuracao.model';
+
+import type { CandidatoVotos } from '../../../core/models/apuracao.model';
 
 export interface BarraGrafico {
   id: number;

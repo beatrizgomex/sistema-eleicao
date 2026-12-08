@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -17,15 +18,19 @@ import {
   NavController,
   ToastController,
 } from '@ionic/angular';
-import { Observable, finalize, forkJoin } from 'rxjs';
-import { TIPOS, TipoCadastro, tipoValido } from '../../../../core/cadastro-tipos';
-import { ErroApi, Eleicao, Partido } from '../../../../core/models/models';
+import type { Observable } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
+
+import type { TipoCadastro } from '../../../../core/cadastro-tipos';
+import { TIPOS, tipoValido } from '../../../../core/cadastro-tipos';
+import type { Cargo } from '../../../../core/enums';
+import { Turno } from '../../../../core/enums';
+import type { ErroApi, Eleicao, Partido } from '../../../../core/models/models';
 import { CandidatoService } from '../../../../core/services/candidato.service';
 import { EleitorService } from '../../../../core/services/eleitor.service';
 import { PartidoService } from '../../../../core/services/partido.service';
 import { FormCampoComponent } from '../../../../shared/components/form-campo/form-campo.component';
 import { SeletorCargoComponent } from '../../../../shared/components/seletor-cargo/seletor-cargo.component';
-import { Cargo, Turno } from '../../../../core/enums';
 
 type Campo = 'nome' | 'documento' | 'login' | 'senha' | 'numero' | 'cargo' | 'partidoId' | 'eleicaoId' | 'sigla';
 
@@ -106,7 +111,7 @@ export class FormularioPage implements OnInit {
   erro = signal('');
   faltaDependencia = signal('');
 
-  ngOnInit() {
+  ngOnInit(): void {
     if (!this.tipoAtual()) {
       this.router.navigateByUrl('/chefe/administracao');
       return;
@@ -115,7 +120,7 @@ export class FormularioPage implements OnInit {
     this.carregarDados();
   }
 
-  mostra(campo: Campo) {
+  mostra(campo: Campo): boolean {
     return this.campos().has(campo);
   }
 
@@ -124,7 +129,7 @@ export class FormularioPage implements OnInit {
     const editando = this.editando();
     const tipo = this.tipoAtual()!;
 
-    let editaveis: Campo[] = [];
+    let editaveis: Campo[];
     let leitura: Campo[] = [];
     if (tipo === 'eleitor') {
       editaveis = editando ? ['nome', 'documento'] : ['nome', 'documento', 'login', 'senha'];
@@ -189,7 +194,8 @@ export class FormularioPage implements OnInit {
         this.eleicoesOpcoes.set(eleicoes);
         if (!this.editando()) {
           if (partidos.length === 0) this.faltaDependencia.set('Cadastre um partido antes de cadastrar candidatos.');
-          else if (eleicoes.length === 0) this.faltaDependencia.set('Cadastre uma eleição antes de cadastrar candidatos.');
+          else if (eleicoes.length === 0)
+            this.faltaDependencia.set('Cadastre uma eleição antes de cadastrar candidatos.');
         }
         aposOpcoes();
       },
@@ -208,17 +214,17 @@ export class FormularioPage implements OnInit {
     }
   }
 
-  rotuloEleicao(e: Eleicao) {
+  rotuloEleicao(e: Eleicao): string {
     const [ano, mes, dia] = e.data.split('-');
     const turno = e.turno === Turno.PRIMEIRO ? '1º turno' : '2º turno';
     return `${dia}/${mes}/${ano}, ${turno} (${e.situacao.toLowerCase()})`;
   }
 
-  irParaPartidos() {
+  irParaPartidos(): void {
     this.router.navigateByUrl('/chefe/administracao/cadastrar/partido');
   }
 
-  salvar() {
+  salvar(): void {
     this.erro.set('');
     if (this.faltaDependencia()) return;
     if (this.form.invalid) {
@@ -243,7 +249,12 @@ export class FormularioPage implements OnInit {
     switch (this.tipoAtual()) {
       case 'eleitor':
         return id === null
-          ? this.eleitores.cadastrar({ nome: v.nome.trim(), documento: v.documento.trim(), login: v.login.trim(), senha: v.senha })
+          ? this.eleitores.cadastrar({
+              nome: v.nome.trim(),
+              documento: v.documento.trim(),
+              login: v.login.trim(),
+              senha: v.senha,
+            })
           : this.eleitores.atualizar(id, { nome: v.nome.trim(), documento: v.documento.trim() });
       case 'partido':
         return id === null
@@ -301,7 +312,7 @@ export class FormularioPage implements OnInit {
     }
   }
 
-  async confirmarExclusao() {
+  async confirmarExclusao(): Promise<void> {
     this.erro.set('');
     const alerta = await this.alertas.create({
       header: `Excluir ${this.info().singular.toLowerCase()}?`,

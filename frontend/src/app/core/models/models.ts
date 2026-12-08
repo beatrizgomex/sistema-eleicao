@@ -1,4 +1,4 @@
-import { Cargo, SituacaoEleicao, Turno } from '../enums';
+import type { Cargo, SituacaoEleicao, Turno } from '../enums';
 
 /* Formato dos DTOs do back-end (conferido nos records Java). */
 

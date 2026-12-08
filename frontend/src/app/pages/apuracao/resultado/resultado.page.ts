@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { RefresherCustomEvent } from '@ionic/angular';
 import {
   IonBackButton,
   IonButtons,
@@ -23,12 +24,13 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-  RefresherCustomEvent,
 } from '@ionic/angular';
-import { Observable, Subscription, catchError, finalize, map, of } from 'rxjs';
+import type { Observable, Subscription } from 'rxjs';
+import { catchError, finalize, map, of } from 'rxjs';
+
 import { CARGO_DESCRICAO } from '../../../core/cadastro-tipos';
 import { SituacaoEleicao } from '../../../core/enums';
-import { ResultadoCargo } from '../../../core/models/apuracao.model';
+import type { ResultadoCargo } from '../../../core/models/apuracao.model';
 import type { Eleicao, ErroApi } from '../../../core/models/models';
 import { ApuracaoService } from '../../../core/services/apuracao.service';
 import { EleicaoService } from '../../../core/services/eleicao.service';

@@ -19,27 +19,27 @@ export interface EleicaoRequest {
 export class EleicaoService {
   private api = inject(ApiService);
 
-  listar() {
+  listar(): Observable<Eleicao[]> {
     return this.api.get<Eleicao[]>('/eleicoes');
   }
 
-  buscar(id: number) {
+  buscar(id: number): Observable<Eleicao> {
     return this.api.get<Eleicao>(`/eleicoes/${id}`);
   }
 
-  cadastrar(dados: EleicaoRequest) {
+  cadastrar(dados: EleicaoRequest): Observable<Eleicao> {
     return this.api.post<Eleicao>('/eleicoes', dados);
   }
 
-  atualizar(id: number, dados: EleicaoRequest) {
+  atualizar(id: number, dados: EleicaoRequest): Observable<Eleicao> {
     return this.api.put<Eleicao>(`/eleicoes/${id}`, dados);
   }
 
-  abrir(id: number) {
+  abrir(id: number): Observable<Eleicao> {
     return this.api.patch<Eleicao>(`/eleicoes/${id}/abrir`);
   }
 
-  encerrar(id: number) {
+  encerrar(id: number): Observable<Eleicao> {
     return this.api.patch<Eleicao>(`/eleicoes/${id}/encerrar`);
   }
 

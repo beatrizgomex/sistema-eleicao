@@ -55,7 +55,7 @@ export class FormularioEleicaoComponent implements OnInit {
     horaEncerramento: '',
   };
 
-  ngOnInit() {
+  ngOnInit(): void {
     const eleicaoAtual = this.eleicao();
 
     if (eleicaoAtual) {
@@ -118,7 +118,7 @@ export class FormularioEleicaoComponent implements OnInit {
     return true;
   }
 
-  salvar() {
+  salvar(): void {
     if (this.salvando()) {
       return;
     }
@@ -149,7 +149,7 @@ export class FormularioEleicaoComponent implements OnInit {
     });
   }
 
-  cancelar() {
+  cancelar(): void {
     this.cancelado.emit();
   }
 }

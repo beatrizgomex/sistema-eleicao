@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { RefresherCustomEvent } from '@ionic/angular';
 import {
   IonBackButton,
   IonButtons,
@@ -23,12 +24,11 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-  RefresherCustomEvent,
 } from '@ionic/angular';
+import type { Observable } from 'rxjs';
 import {
   BehaviorSubject,
   EMPTY,
-  Observable,
   Subject,
   catchError,
   exhaustMap,
@@ -39,9 +39,10 @@ import {
   takeWhile,
   timer,
 } from 'rxjs';
+
 import { CARGO_DESCRICAO } from '../../../core/cadastro-tipos';
 import { Cargo, SituacaoEleicao } from '../../../core/enums';
-import { ApuracaoParcial } from '../../../core/models/apuracao.model';
+import type { ApuracaoParcial } from '../../../core/models/apuracao.model';
 import type { Eleicao, ErroApi } from '../../../core/models/models';
 import { ApuracaoService } from '../../../core/services/apuracao.service';
 import { EleicaoService } from '../../../core/services/eleicao.service';
@@ -101,7 +102,7 @@ export class ParcialPage {
   private readonly destroyRef = inject(DestroyRef);
 
   /** Cargo vindo da rota (?cargo=...). Parâmetro temporário até existir AuthService. */
-  readonly cargoRota = input<string>(undefined, { alias: 'cargo' });
+  readonly cargo = input<string>();
 
   readonly cargos = Object.values(Cargo);
   readonly cargoDescricao = CARGO_DESCRICAO;
@@ -119,7 +120,7 @@ export class ParcialPage {
   readonly pollingAtivo = signal(false);
 
   readonly cargoFixo = computed<Cargo | null>(() => {
-    const valor = this.cargoRota();
+    const valor = this.cargo();
     return this.cargos.find((c) => c === valor) ?? null;
   });
 

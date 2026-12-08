@@ -1,12 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RefresherCustomEvent } from '@ionic/angular';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import type { RefresherCustomEvent } from '@ionic/angular';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { Cargo, SituacaoEleicao, Turno } from '../../../core/enums';
-import { ResultadoCargo } from '../../../core/models/apuracao.model';
+import type { ResultadoCargo } from '../../../core/models/apuracao.model';
 import type { Eleicao, ErroApi } from '../../../core/models/models';
 import { ApuracaoService } from '../../../core/services/apuracao.service';
 import { EleicaoService } from '../../../core/services/eleicao.service';
+
 import { ResultadoPage } from './resultado.page';
 
 const eleicao: Eleicao = {
