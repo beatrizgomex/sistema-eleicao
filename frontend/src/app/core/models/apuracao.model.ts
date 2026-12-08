@@ -1,4 +1,4 @@
-import { Cargo } from '../enums';
+import type { Cargo } from '../enums';
 
 export interface CandidatoVotos {
   id: number;

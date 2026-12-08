@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+
 import { MenuBotaoComponent } from '../../../shared/components/menu-botao/menu-botao.component';
 
 @Component({
@@ -12,7 +13,7 @@ import { MenuBotaoComponent } from '../../../shared/components/menu-botao/menu-b
 export class AdministracaoPage {
   private router = inject(Router);
 
-  ir(caminho: string) {
+  ir(caminho: string): void {
     this.router.navigateByUrl(caminho);
   }
 }

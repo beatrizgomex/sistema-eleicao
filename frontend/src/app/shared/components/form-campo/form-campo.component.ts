@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import type { FormControl } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { IonInput } from '@ionic/angular';
 
 /** Campo de texto (ion-input) com rótulo, dica e erro. Use: <app-form-campo label="Nome" [control]="form.controls.nome" /> */
@@ -40,12 +41,12 @@ export class FormCampoComponent {
   inputmode = input<string | null>(null);
   autocomplete = input<string | null>('off');
 
-  mostrarErro() {
+  mostrarErro(): boolean {
     const c = this.control();
     return c.invalid && (c.touched || c.dirty);
   }
 
-  mensagemErro() {
+  mensagemErro(): string {
     const erros = this.control().errors;
     if (!erros) return '';
     if (typeof erros['servidor'] === 'string') return erros['servidor'];

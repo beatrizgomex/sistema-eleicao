@@ -9,7 +9,9 @@ import java.util.Optional;
 @Repository
 public interface ComprovanteVotacaoRepository extends JpaRepository<ComprovanteVotacao, Long> {
 
-    boolean existsByEleitorIdAndEleicaoId(Long eleitorId, Long eleicaoId);
+    boolean existsByUsuarioIdAndEleicaoId(Long usuarioId, Long eleicaoId);
 
-    Optional<ComprovanteVotacao> findByEleitorIdAndEleicaoId(Long eleitorId, Long eleicaoId);
+    boolean existsByUsuarioId(Long usuarioId);
+
+    Optional<ComprovanteVotacao> findByUsuarioIdAndEleicaoId(Long usuarioId, Long eleicaoId);
 }

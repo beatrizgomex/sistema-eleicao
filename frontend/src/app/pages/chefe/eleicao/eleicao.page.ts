@@ -59,16 +59,16 @@ export class EleicaoPage {
   processando = signal<number | null>(null);
   acaoAtual = signal<'abrir' | 'encerrar' | null>(null);
 
-  ionViewWillEnter() {
+  ionViewWillEnter(): void {
     this.carregar();
   }
 
-  abrirFormulario() {
+  abrirFormulario(): void {
     this.eleicaoSelecionada.set(null);
     this.exibirFormulario.set(true);
   }
 
-  editarEleicao(eleicao: Eleicao) {
+  editarEleicao(eleicao: Eleicao): void {
     if (eleicao.situacao !== SituacaoEleicao.AGENDADA) {
       return;
     }
@@ -77,17 +77,17 @@ export class EleicaoPage {
     this.exibirFormulario.set(true);
   }
 
-  fecharFormulario() {
+  fecharFormulario(): void {
     this.exibirFormulario.set(false);
     this.eleicaoSelecionada.set(null);
   }
 
-  aoSalvar() {
+  aoSalvar(): void {
     this.fecharFormulario();
     this.carregar();
   }
 
-  carregar() {
+  carregar(): void {
     this.carregando.set(true);
     this.erro.set('');
 
@@ -103,11 +103,11 @@ export class EleicaoPage {
     });
   }
 
-  async confirmarAbertura(eleicao: Eleicao) {
+  async confirmarAbertura(eleicao: Eleicao): Promise<void> {
     await this.confirmarOperacao(eleicao, 'abrir');
   }
 
-  async confirmarEncerramento(eleicao: Eleicao) {
+  async confirmarEncerramento(eleicao: Eleicao): Promise<void> {
     await this.confirmarOperacao(eleicao, 'encerrar');
   }
 

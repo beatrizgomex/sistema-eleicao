@@ -1,6 +1,8 @@
 import { Component, forwardRef, input, signal } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { ControlValueAccessor } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IonSelect, IonSelectOption } from '@ionic/angular';
+
 import { CARGO_DESCRICAO, LISTA_CARGOS } from '../../../core/cadastro-tipos';
 
 /**
@@ -69,7 +71,7 @@ export class SeletorCargoComponent implements ControlValueAccessor {
     this.desabilitado.set(d);
   }
 
-  mudou(evento: Event) {
+  mudou(evento: Event): void {
     const v = ((evento as CustomEvent).detail.value ?? '') as string;
     if (v === this.valor()) return;
     this.valor.set(v);
