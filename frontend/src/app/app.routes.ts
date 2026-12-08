@@ -123,6 +123,11 @@ export const routes: Routes = [
     ],
   },
 
+  // ----- Apuração -----
+  {
+    path: 'apuracao/parcial',
+    loadComponent: () => import('./pages/apuracao/parcial/parcial.page').then((m) => m.ParcialPage),
+  },
   // ----- Apuração (os três perfis; o filtro do cargo do candidato é feito pelo back) -----
   {
     path: '',

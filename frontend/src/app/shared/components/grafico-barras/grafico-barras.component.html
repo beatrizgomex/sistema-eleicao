@@ -1,0 +1,13 @@
+<div class="grafico" role="img" aria-label="Gráfico de barras de votos por candidato">
+  @for (barra of barras(); track barra.id) {
+    <div class="linha">
+      <span class="nome">{{ barra.nome }}</span>
+      <div class="trilha">
+        <div class="barra" [style.width.%]="barra.percentual"></div>
+      </div>
+      <span class="valor">{{ barra.votos }}</span>
+    </div>
+  } @empty {
+    <p class="vazio">Nenhum candidato para exibir.</p>
+  }
+</div>
